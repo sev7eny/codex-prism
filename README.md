@@ -1,8 +1,28 @@
 # Codex Prism — 非官方 Windows 移植版
 
-將 [RMvdesi / Obsidian Prism v1.0.8](https://github.com/RMvdesi/obsidian-prism/tree/v1.0.8) 的主題、流光、動畫與外觀互動移植到 Windows Codex Desktop。此專案是獨立衍生作品，並非 OpenAI 或 RMvdesi 發布或背書的官方產品。
+以 [RMvdesi / Obsidian Prism v1.0.8](https://github.com/RMvdesi/obsidian-prism/tree/v1.0.8) 原始碼為基礎，目標是在 Windows Codex Desktop 上 **1:1 還原原版的主題、流光、動畫與 UI 互動**，並配合 Codex 的原生介面進行適配。此專案是獨立衍生作品，並非 OpenAI 或 RMvdesi 發布或背書的官方產品；目前公開版的實際完成範圍與未移植功能見下方「相容性與限制」。
 
 **[下載 Windows 安裝包](https://github.com/sev7eny/codex-prism/releases/tag/codex-v1.0.5)** · [完整安裝與設定說明](plugins/codex-prism/README.md) · [驗證範圍](CODEX-VALIDATION.md)
+
+## 介面截圖
+
+以下為獨立驗證環境中的介面截圖；畫面中的活動統計、模型名稱與上下文用量為測試資料，實際介面依 Codex 版本和外觀設定而異。
+
+| 深色首頁 | 淺色首頁 |
+| --- | --- |
+| ![Prism 深色首頁與像素夥伴](docs/screenshots/prism-dark.jpg) | ![Prism 淺色首頁與像素夥伴](docs/screenshots/prism-light.jpg) |
+
+### 輸入框滑鼠流光
+
+![Prism 輸入框滑鼠流光](docs/screenshots/composer-glow.png)
+
+### 上下文圓環與展開膠囊
+
+![Prism 上下文圓環與用量膠囊](docs/screenshots/context-vial.png)
+
+### 外觀設定
+
+![Prism 外觀設定頁](docs/screenshots/appearance-settings.png)
 
 ## 安裝
 
