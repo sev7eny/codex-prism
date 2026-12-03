@@ -1,0 +1,28 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "codex-prism",
+  "version": "1.0.5",
+  "description": "Windows Codex Desktop appearance port of RMvdesi’s Obsidian Prism 1.0.8.",
+  "license": "GPL-3.0-only",
+  "keywords": [
+    "appearance",
+    "theme",
+    "animation"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Codex Prism",
+        "shortDescription": "Prism themes and motion for Codex Desktop",
+        "longDescription": "Four Prism palettes, optical reflections, animated companions and appearance settings for Windows Codex Desktop. Uses the local Prism launcher.",
+        "category": "Productivity",
+        "brandColor": "#669DF6",
+        "defaultPrompt": [
+          "查看 Codex Prism 的啟用方式和安裝狀態"
+        ],
+        "logo": "./assets/prism.svg",
+        "composerIcon": "./assets/prism.svg"
+      }
+    }
+  }
+}
