@@ -1,68 +1,64 @@
-# Codex Prism — 非官方 Windows 移植版
+# Codex Prism · Windows 工作台版
 
-以 [RMvdesi / Obsidian Prism v1.0.8](https://github.com/RMvdesi/obsidian-prism/tree/v1.0.8) 原始碼為基礎，目標是在 Windows Codex Desktop 上 **1:1 還原原版的主題、流光、動畫與 UI 互動**，並配合 Codex 的原生介面進行適配。此專案是獨立衍生作品，並非 OpenAI 或 RMvdesi 發布或背書的官方產品；目前公開版的實際完成範圍與未移植功能見下方「相容性與限制」。
+**[下載 1.1.0-local.1 安裝包](https://github.com/sev7eny/codex-prism/raw/refs/heads/codex-port/downloads/Codex-Prism-1.1.0-local.1-Windows.zip)** · [瀏覽 26 張介面截圖](docs/screenshots/1.1.0/README.md) · [外掛設定](plugins/codex-prism/README.md) · [驗證紀錄](CODEX-VALIDATION.md)
 
-**[下載 Windows 安裝包](https://github.com/sev7eny/codex-prism/releases/tag/codex-v1.0.5)** · [完整安裝與設定說明](plugins/codex-prism/README.md) · [驗證範圍](CODEX-VALIDATION.md)
+Codex Prism 將 [RMvdesi 的 Obsidian Prism](https://github.com/RMvdesi/obsidian-prism) 移植到 Windows Codex Desktop。在對話旁開啟工作台，就能查看執行步驟、比較圖片，或對照另一段對話。訊息傳送、工具執行、權限確認與模型切換仍由 Codex 處理。
 
-## 介面截圖
+![深色對話旁的 Prism 工作台，右側畫廊列出對話中已載入的圖片](docs/screenshots/1.1.0/gallery.png)
 
-以下為獨立驗證環境中的介面截圖；畫面中的活動統計、模型名稱與上下文用量為測試資料，實際介面依 Codex 版本和外觀設定而異。
+> 截圖來自隔離測試環境與離線互動預覽。對話、側欄項目、模型名稱和活動統計均為示範資料。
 
-| 深色首頁 | 淺色首頁 |
+## 安裝或更新
+
+1. 安裝 Microsoft Store／MSIX 版 Codex Desktop。下載上方 Windows ZIP，**完整解壓**後執行 `Install.cmd`。更新時也用這個步驟。
+2. 等正在執行的工作完成，從系統匣完整退出 Codex。
+3. 從開始選單搜尋 **Codex Prism 插件版**。日常啟動使用背景啟動器，無需保留終端視窗。
+4. 到左側欄底部開啟 **工作台** 或 **Prism 外觀**。視窗太窄時，可從標題列的分欄圖示開啟工作台。
+
+安裝器使用 Codex 隨附的 Node.js 與 CLI。沿用現有登入、聊天與工作區設定，無須另裝 npm 或 Python。從原本的 Codex 圖示啟動可使用原生介面。移除時，從開始選單執行 **移除 Codex Prism 插件**。
+
+## 工作台
+
+| 功能 | 用法 |
 | --- | --- |
-| ![Prism 深色首頁與像素夥伴](docs/screenshots/prism-dark.jpg) | ![Prism 淺色首頁與像素夥伴](docs/screenshots/prism-light.jpg) |
+| [執行步驟](docs/screenshots/1.1.0/steps.png) | 點選步驟回到對話中的位置。批次折疊只處理明確完成的步驟，保留待確認、執行中與狀態不明的項目。可在原對話復原。 |
+| [圖片畫廊](docs/screenshots/1.1.0/hover.png) | 滑鼠停在縮圖上可預覽，點開可拖曳、縮放或用方向鍵換圖。連按比較鍵可切換並排、滑桿及單圖。 |
+| [對照閱讀](docs/screenshots/1.1.0/two-pages.png) | 點「暫存目前對話」再切換對話，或選取兩份暫存並排閱讀。暫存內容唯讀，只在目前視窗的記憶體中保留。 |
 
-### 輸入框滑鼠流光
+| 拖曳滑桿比較圖片 | 切換對話後對照閱讀 |
+| --- | --- |
+| ![圖片比較分隔線](docs/screenshots/1.1.0/wipe-preview.png) | ![左邊為目前對話，右邊為暫存的對話文字](docs/screenshots/1.1.0/split-preview.png) |
 
-![Prism 輸入框滑鼠流光](docs/screenshots/composer-glow.png)
+畫廊和暫存只讀取頁面已載入的內容。每個視窗最多暫存 8 頁，每頁最多保留最近 100 則、90,000 字的純文字。按 **⌄** 收起會保留暫存，按 **×** 關閉會清空。分享螢幕或切換帳號前請先清空。
 
-### 上下文圓環與展開膠囊
+## 對話與外觀
 
-![Prism 上下文圓環與用量膠囊](docs/screenshots/context-vial.png)
+| 深色對話與輸入框 | 淺色對話與側邊欄 |
+| --- | --- |
+| ![深色輸入框焦點與側欄光條](docs/screenshots/1.1.0/dark.png) | ![淺色主題、程式碼區與輸入框](docs/screenshots/1.1.0/light.png) |
+| **首頁對話活動** | **本機桌布效果** |
+| ![首頁活動熱圖與模型分布](docs/screenshots/1.1.0/studio-large.png) | ![外觀面板的原圖、柔光、暮色與輕雪選項](docs/screenshots/1.1.0/materials.png) |
 
-### 外觀設定
+在「Prism 外觀」切換配色、流光、字元波紋、像素夥伴與動效檔位，或匯入、匯出外觀。首頁活動可收合。選取本機圖片或影片後，可套用原圖、柔光、暮色或輕雪。動效會配合系統的減少動態效果設定。
 
-![Prism 外觀設定頁](docs/screenshots/appearance-settings.png)
+## 相容性與來源
 
-## 安裝
+這是非官方移植版，未獲 OpenAI 或 RMvdesi 背書。專用捷徑透過本機父子程序管道載入介面資源，不修改 Codex 安裝檔。已在 Windows Codex **26.1209.2770.0** 用獨立設定檔驗證啟動。新版 Codex 若調整介面結構，部分入口或效果可能需要重新適配。
 
-1. 安裝 Microsoft Store／MSIX 版 Codex Desktop。
-2. 從 Release 下載 `Codex-Prism-1.0.5-Windows.zip`，完整解壓後執行 `Install.cmd`。
-3. 等手上的工作完成，從系統匣完整退出 Codex，再從開始選單開啟 **Codex Prism 插件版**。
-4. 展開左側欄，在底部點 **Prism 外觀** 調整效果。
+`codex-port` 以原版 [v1.0.8](https://github.com/RMvdesi/obsidian-prism/tree/v1.0.8) 為基礎，參考 v1.0.9 的工作台設計，並移植 [v1.1.0-beta.1](https://github.com/RMvdesi/obsidian-prism/releases/tag/v1.1.0-beta.1) 的六個視覺模組。`main` 保留 fork 時的上游內容。Antigravity 的編排器、思考翻譯、Omni 檔案預覽、模型跑分等專屬功能未移植。詳見[功能對照](plugins/codex-prism/README.md)。
 
-安裝器使用 Codex 隨附的 Node.js 與 CLI，不需要另外安裝 npm、Node.js 或 Python。沿用原有的 Codex 登入、聊天及工作區設定檔。更新時重新執行新版安裝包；移除時使用開始選單的 **移除 Codex Prism 插件**。
+## 從原始碼打包
 
-## 已適配的外觀
-
-- 四套深淺配色、強調色、圓角和動效檔位。
-- 首頁與聊天背景輝光、波紋，以及跟隨滑鼠的輸入框流光。
-- 像素夥伴、模型週期表與 3D 鍵盤。
-- 上下文用量圓環與可展開的液體膠囊。
-- 圖片／影片桌布及外觀設定匯入、匯出。
-
-聊天、工具、權限、審查、工作區與模型切換透過 Codex 原生流程運作。桌面樣式由專用啟動入口透過本機父子程序管道載入；不修改 Codex 安裝檔。這不是 Codex 官方提供的桌面主題 API。
-
-## 相容性與限制
-
-此版本已在 Windows 的 Codex **26.1120.6357.0** 實際登入視窗驗證會話點擊及拖曳。其他作業系統、所有 Codex 版本及多台實體電腦尚未完整驗證。Codex 更新介面結構後可能需要重新適配。
-
-這是部分外觀與互動的移植，**尚未達到原版全功能或逐像素 1:1**。原版 Antigravity 編排器、專案分區、思考翻譯、Omni 檔案預覽／Diff、模型跑分與額度預測等流程未移植。詳細對照見[插件說明](plugins/codex-prism/README.md)。
-
-## 原始碼與重現安裝包
-
-`codex-port` 是 Codex 移植分支，基於原版 `v1.0.8`；`main` 保留 fork 時的上游內容。Codex 可執行原始碼位於 `plugins/codex-prism/`，全部為可閱讀的 JavaScript、CSS 與資源，沒有額外編譯步驟。
-
-使用 Python 3 執行以下命令，可從本分支重新產生 `dist/` 中的離線安裝包：
+外掛位於 [plugins/codex-prism](plugins/codex-prism)。從本分支根目錄用 Python 3 執行下列指令，腳本會核對 `release-files.json` 的 SHA-256 並將安裝包寫入 `dist/`。
 
 ```powershell
 python -B -X utf8 "codex-tools/build-release.py"
 ```
 
-原倉庫根目錄的 Antigravity 程式和 npm 指令屬於上游版本；安裝 Codex 移植版請使用本頁的 Release 安裝包。
+[本版 ZIP](downloads/Codex-Prism-1.1.0-local.1-Windows.zip) 的 SHA-256 為 `14ff77994f448c17a5475930fff9f66f05c55056afeb4eaa2e9efa3bb647ef4d`。重建包採固定時間戳，解壓後的 42 個檔案與此 ZIP 逐一相同。
 
-## 授權與來源
+## 授權
 
 Built upon [Obsidian Prism](https://github.com/RMvdesi/obsidian-prism) by [RMvdesi](https://github.com/RMvdesi), licensed under **GPL-3.0-only**. Copyright © 2026 RMvdesi and upstream contributors.
 
-完整授權及上游 MIT 元件聲明保留於 [LICENSE](plugins/codex-prism/LICENSE)、[NOTICE](plugins/codex-prism/NOTICE) 和 [THIRD_PARTY_NOTICES.md](plugins/codex-prism/THIRD_PARTY_NOTICES.md)。修改檔案保留適配日期與說明；散布衍生版本時應遵守相同授權及署名條件。
+完整授權與上游元件聲明見 [LICENSE](plugins/codex-prism/LICENSE)、[NOTICE](plugins/codex-prism/NOTICE) 和 [THIRD_PARTY_NOTICES.md](plugins/codex-prism/THIRD_PARTY_NOTICES.md)。

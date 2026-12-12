@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "codex-prism",
-  "version": "1.0.5",
-  "description": "Windows Codex Desktop appearance port of RMvdesi’s Obsidian Prism 1.0.8.",
+  "version": "1.1.0-local.1",
+  "description": "Windows Codex Desktop appearance port of RMvdesi’s Obsidian Prism with selected 1.1.0-beta.1 modules.",
   "license": "GPL-3.0-only",
   "keywords": [
     "appearance",
@@ -14,7 +14,7 @@
       "interface": {
         "displayName": "Codex Prism",
         "shortDescription": "Prism themes and motion for Codex Desktop",
-        "longDescription": "Four Prism palettes, optical reflections, animated companions and appearance settings for Windows Codex Desktop. Uses the local Prism launcher.",
+        "longDescription": "Prism Workbench, conversation image gallery, side-by-side reading, themes and motion for Windows Codex Desktop. Uses the local Prism launcher.",
         "category": "Productivity",
         "brandColor": "#669DF6",
         "defaultPrompt": [

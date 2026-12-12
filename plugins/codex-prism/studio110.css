@@ -1,0 +1,129 @@
+/* Codex Prism 1.1.0 · Studio and local media finishes · GPL-3.0-only */
+.prism-studio .prism-studio-tools { display:flex; align-items:center; gap:8px; }
+.prism-studio .prism-studio-toggle {
+  display:grid; place-items:center; padding:0; width:30px; height:32px;
+  color:var(--secondary-foreground); background:transparent; border:0;
+  border-radius:var(--ag-cs-r-sm); cursor:pointer;
+}
+.prism-studio .prism-studio-toggle:hover { color:var(--foreground); background:var(--ag-cs-hover-wash); }
+.prism-studio .prism-studio-toggle:focus-visible { outline:2px solid var(--primary); outline-offset:1px; }
+.prism-studio .prism-studio-toggle::before {
+  content:""; width:7px; height:7px; border:solid currentColor; border-width:0 1.5px 1.5px 0;
+  transform:translateY(2px) rotate(225deg);
+}
+.prism-studio .prism-studio-toggle[aria-expanded="false"]::before { transform:translateY(-2px) rotate(45deg); }
+.prism-studio .prism-studio-leader { display:none; }
+.prism-studio[data-layout="compact"] .prism-studio-columns { display:none; }
+.prism-studio[data-layout="compact"] .ag-cs-home-panel { padding-block:12px; }
+.prism-studio .prism-model-slot { min-width:0; }
+.prism-studio .prism-model-count { margin-inline-start:auto; font-size:11.5px; color:var(--secondary-foreground); }
+.prism-studio .ag-cs-home-model-split { margin:0; min-width:3.6ch; }
+@container (min-width:551px) {
+  .prism-studio[data-layout="compact"] .prism-studio-leader:not([hidden]) {
+    display:block; flex:1 1 0; min-width:0; margin-inline-start:6px;
+    color:var(--secondary-foreground); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .prism-studio .prism-studio-leader::before {
+    content:""; display:inline-block; width:7px; height:7px; border-radius:50%;
+    margin-inline-end:7px; background:var(--primary); vertical-align:1px;
+  }
+}
+@container (max-width:550px) {
+  .prism-studio .prism-model-count { display:none; }
+  .prism-studio .ag-cs-home-model-split { min-width:auto; margin-inline-start:auto; }
+}
+@container (max-width:430px) {
+  .prism-studio .ag-cs-home-panel-head { display:grid; grid-template-columns:minmax(0,1fr) auto; row-gap:2px; align-items:center; }
+  .prism-studio .prism-studio-caption { display:contents; }
+  .prism-studio .prism-studio-caption h2 { overflow-wrap:anywhere; }
+  .prism-studio .prism-studio-caption .prism-studio-foot { grid-area:2/1/3/-1; margin:0; }
+  .prism-studio .prism-studio-tools { grid-area:1/2; gap:4px; }
+  .prism-studio .ag-cs-home-range { padding-inline:6px; }
+}
+@container (max-width:385px) {
+  .prism-studio .ag-cs-home-model-split { margin:0; }
+}
+@container (max-width:275px) {
+  .prism-studio .ag-cs-home-panel-head { display:flex; flex-direction:column; align-items:flex-start; gap:6px; }
+  .prism-studio .prism-studio-tools { flex-wrap:wrap; }
+}
+@media (max-height:580px) {
+  .prism-studio .prism-studio-toggle { display:none; }
+  .prism-studio[data-layout="compact"] .ag-cs-home-panel { padding-block:8px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-ag-cs-motion]:not([data-ag-cs-motion="off"]) .prism-studio .prism-studio-toggle::before {
+    transition:transform .16s var(--ag-ease-out);
+  }
+}
+
+/* Hide only when there's no active media. No extra input or slider state. */
+#codex-prism-settings .prism-wallpaper-settings { container-type:inline-size; }
+#codex-prism-settings .prism-materials { display:none; grid-template-columns:repeat(4,minmax(0,1fr)); }
+@container (max-width:248px) {
+  #codex-prism-settings .prism-materials { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+#codex-prism-settings .prism-wallpaper-settings:has([name="wallpaper"]:enabled:checked) .prism-materials {
+  display:grid;
+  gap:7px; padding:9px 0 12px; color:var(--secondary-foreground); border-bottom:1px solid var(--border);
+}
+#codex-prism-settings .prism-materials > span { grid-column:1/-1; }
+#codex-prism-settings .prism-materials button {
+  display:grid; grid-template-rows:23px 1fr; gap:5px; padding:4px 4px 6px; font-size:12px; line-height:16px; overflow-wrap:anywhere;
+}
+#codex-prism-settings .prism-materials button::before {
+  content:""; display:block; height:23px; border-radius:4px;
+  background:var(--prism-sample,linear-gradient(148deg,#b5cce4,#6979a6 47%,#384469 48%,#2e3654));
+}
+#codex-prism-settings [data-prism-material="bloom"] { --prism-sample:radial-gradient(ellipse at 25% 7%,#fff5e5,transparent 80%),linear-gradient(125deg,#dcceed,#9ca1c4); }
+#codex-prism-settings [data-prism-material="sunset"] { --prism-sample:radial-gradient(ellipse at 27% 100%,#ffcb8e,transparent 65%),linear-gradient(40deg,#f38a7b,#623e76); }
+#codex-prism-settings [data-prism-material="snow"] {
+  --prism-sample:radial-gradient(circle at 28% 43%,white 1px,transparent 1.7px),
+    radial-gradient(circle at 52% 64%,white 1.4px,transparent 2px),
+    radial-gradient(circle at 68% 24%,white 1px,transparent 1.5px),linear-gradient(160deg,#314d76,#94c1e0);
+}
+#codex-prism-settings .prism-materials button[aria-pressed="true"] {
+  border-color:var(--primary); background:color-mix(in srgb,var(--primary) 12%,transparent); font-weight:650;
+}
+@media (forced-colors:active) {
+  #codex-prism-settings .prism-materials button[aria-pressed="true"] { outline:2px solid Highlight; }
+}
+.prism-wallpaper .prism-material-light { display:none; }
+.prism-wallpaper[data-prism-finish="bloom"] :is(img,video) {
+  --prism-soft:calc(var(--prism-wp-blur) + 3px);
+  inset:calc(-2 * var(--prism-soft)); width:calc(100% + 4 * var(--prism-soft)); height:calc(100% + 4 * var(--prism-soft));
+  filter:blur(var(--prism-soft)) saturate(.82) contrast(.88) brightness(1.06);
+}
+.prism-wallpaper[data-prism-finish="sunset"] .prism-material-light {
+  display:block; position:absolute; inset:0; opacity:var(--prism-wp-opacity);
+  background:radial-gradient(ellipse at 8% 85%,#ffb561b3,transparent 59%),linear-gradient(50deg,#e5775b73,#69439a69);
+}
+.prism-wallpaper[data-prism-finish="snow"] .prism-material-light {
+  display:block; position:absolute; inset:0; opacity:var(--prism-wp-opacity);
+  background:linear-gradient(165deg,#6da9df54,transparent 70%);
+}
+/* A single tiled texture moves exactly one repeat. No particle loop or image downloads. */
+.prism-wallpaper[data-prism-finish="snow"] .prism-material-light::before {
+  content:""; position:absolute; inset:-192px 0 0 -24px;
+  background:
+    radial-gradient(circle at 7% 13%,#fff 1px,transparent 1.7px),
+    radial-gradient(circle at 21% 79%,#e6f4ffb3 1.5px,transparent 2.6px),
+    radial-gradient(circle at 33% 37%,#fff9 1px,transparent 1.5px),
+    radial-gradient(circle at 52% 63%,white 1px,transparent 2px),
+    radial-gradient(circle at 67% 19%,#fffd 1.5px,transparent 2.5px),
+    radial-gradient(circle at 76% 95%,#fff9 1px,transparent 1.5px),
+    radial-gradient(circle at 91% 51%,#ddebff 1px,transparent 1.9px);
+  background-size:259px 192px;
+}
+@keyframes prism-studio-snow {
+  50% { transform:translate(18px,96px); }
+  to { transform:translateY(192px); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-ag-cs-motion]:not([data-ag-cs-motion="off"]) .prism-wallpaper[data-prism-finish="snow"] .prism-material-light::before {
+    animation:prism-studio-snow 13s linear infinite;
+  }
+  html[data-ag-cs-motion] .prism-wallpaper[data-prism-finish="snow"][data-prism-paused] .prism-material-light::before {
+    animation-play-state:paused;
+  }
+}

@@ -1,4 +1,5 @@
 /* Codex adaptation of Obsidian Prism's five-stage stream choreography, RMvdesi, 2026-12-03. GPL-3.0-only. */
+/* Modified 2026-12-12 for the unofficial Codex port: skip excluded batches and bound native range allocations. */
 function createCodexStreamFade() {
   const stageMs = 60, maxRanges = 48;
   const active = '[data-talvt-turn-state="in_progress"],[data-live-response-surface]';
@@ -26,9 +27,12 @@ function createCodexStreamFade() {
     }
     if (ranges.size) timer = setTimeout(advance,Math.max(1,Math.ceil(next-now)));
   }
-  function add(node,offset) {
+  function eligible(node,offset) {
+    if (!node.isConnected || offset>=node.length) return false;
     const parent=node.parentElement;
-    if (!parent?.closest(prose) || parent.closest(skip) || offset>=node.length || !/\S/.test(node.data.slice(offset))) return;
+    return parent?.closest(prose) && !parent.closest(skip) && /\S/.test(node.data.slice(offset));
+  }
+  function add(node,offset) {
     if (!buckets) {
       buckets = names.map(name=>{ const bucket = new Highlight(); CSS.highlights.set(name,bucket); return bucket; });
     }
@@ -48,22 +52,42 @@ function createCodexStreamFade() {
     for (const change of records) {
       if (change.type==='characterData') {
         const node=change.target, before=change.oldValue || '';
-        if (node.data.startsWith(before) && !offsets.has(node)) offsets.set(node,before.length);
-      } else {
-        const before=[...change.removedNodes].map(n=>n.textContent).join('');
-        let same=0;
-        for (const node of change.addedNodes) {
-          const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
-          for (let t=node.nodeType===3 ? node : walker.nextNode(); t; t=walker.nextNode()) {
-            let i=0;
-            while (same<before.length && i<t.length && before[same]===t.data[i]) { same++; i++; }
-            if (i<t.length) same=before.length;
-            offsets.set(t,i);
+        if (!offsets.has(node) && node.data.startsWith(before)) offsets.set(node,before.length);
+        continue;
+      }
+      const {addedNodes,removedNodes,target}=change;
+      // Code highlighters can replace thousands of tokens in one operation.
+      // Their parent excludes every token. Do not read old text or walk them.
+      if (!addedNodes.length || target.closest?.(skip)) continue;
+      let before='';
+      for (let i=0; i<removedNodes.length; i++) before+=removedNodes[i].textContent || '';
+      let same=0;
+      for (const node of addedNodes) {
+        const walker=node.nodeType===3 ? null : document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
+        for (let t=walker ? walker.nextNode() : node; t; t=walker?.nextNode()) {
+          let i=0;
+          if (same<before.length) {
+            const text=t.data;
+            if (!same && text.startsWith(before)) i=before.length;
+            else if (before.startsWith(text,same)) i=text.length;
+            else while (same+i<before.length && i<text.length && before[same+i]===text[i]) i++;
+            same=i<text.length ? before.length : same+i;
           }
+          offsets.set(t,i);
         }
       }
     }
-    for (const [node,offset] of offsets) if (node.isConnected) add(node,offset);
+    if (offsets.size<=maxRanges) {
+      for (const [node,offset] of offsets) if (eligible(node,offset)) add(node,offset);
+      return;
+    }
+    // Only the final maxRanges eligible entries would survive this batch.
+    // Keep order, but avoid creating and immediately discarding native ranges.
+    const nodes=Array.from(offsets.keys()), tail=[];
+    for (let i=nodes.length-1; i>=0 && tail.length<maxRanges; i--) {
+      if (eligible(nodes[i],offsets.get(nodes[i]))) tail.push(nodes[i]);
+    }
+    for (let i=tail.length-1; i>=0; i--) add(tail[i],offsets.get(tail[i]));
   }
   const observer=new MutationObserver(changes);
   function dispose() {

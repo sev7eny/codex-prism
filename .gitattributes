@@ -28,3 +28,10 @@ NOTICE text eol=lf
 *.dmg binary
 *.exe binary
 *.webp binary
+
+# The Windows installer verifies exact bytes, including existing CRLF endings.
+plugins/codex-prism/prism/optics.css -text
+plugins/codex-prism/studio.js -text
+plugins/codex-prism/studio110.css -text
+plugins/codex-prism/wallpaper.js -text
+*.zip binary

@@ -1,50 +1,56 @@
-"""Build the offline Windows marketplace ZIP. Codex Prism, GPL-3.0-only."""
+"""Rebuild the Windows Codex Prism offline package. Updated 2026-12-12. GPL-3.0-only."""
 from pathlib import Path
 import hashlib
 import json
 import os
+import re
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 project = Path(__file__).resolve().parent.parent
 plugin = project / "plugins" / "codex-prism"
-manifest = json.loads((plugin / "plugin.json").read_text(encoding="utf-8-sig"))
+manifest = json.loads((plugin / "plugin.json").read_bytes())
 version = manifest["version"]
+if manifest["name"] != "codex-prism" or not re.fullmatch(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?", version):
+    raise ValueError("Unexpected plugin name or version")
+
+# Use the same allowlist as the installer. Never sweep local work files into a ZIP.
+inventory_file = "release-files.json"
+inventory_bytes = (plugin / inventory_file).read_bytes()
+inventory = json.loads(inventory_bytes)
+required = {
+    "plugin.json", "README.md", "LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md",
+    "windows.cjs", "launcher.cjs", "instance-detection.cjs", "prism-host.vbs",
+    "codex.js", "codex.css", "studio.js", "studio110.css", "settings.js",
+    "wallpaper.js", "model-picker.js", "context-vial.js", "workbench.js",
+    "workbench.css", "gallery.js", "gallery.css", "assets/prism.svg",
+    "skills/prism-appearance/SKILL.md",
+}
+if not required.issubset(inventory) or inventory_file in inventory:
+    raise ValueError(f"Invalid inventory. Missing files: {sorted(required - inventory.keys())}")
+
+entries = {"Install.cmd": (project / "Install.cmd").read_bytes(),
+           "plugins/codex-prism/" + inventory_file: inventory_bytes}
+for name, digest in inventory.items():
+    path = plugin / name
+    if (not re.fullmatch(r"[A-Za-z0-9._/-]+", name) or path.resolve() != path
+            or plugin not in path.parents or path.relative_to(plugin).as_posix() != name):
+        raise ValueError(f"Invalid package path: {name}")
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError(f"File does not match release-files.json: {name}")
+    entries["plugins/codex-prism/" + name] = data
+
 release = project / "dist" / f"Codex-Prism-{version}-Windows.zip"
 release.parent.mkdir(parents=True, exist_ok=True)
-catalog = {
-    "name": "codex-prism-local", "interface": {"displayName": "Codex Prism"},
-    "plugins": [{"name": manifest["name"], "source": {"source": "local", "path": "./plugins/codex-prism"},
-                 "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"}, "category": "Productivity"}],
-}
-entries = {}
-for item in ["plugin.json", "README.md", "NOTICE", "LICENSE", "THIRD_PARTY_NOTICES.md", "codex.js", "codex.css",
-             "settings.js", "studio.js", "wallpaper.js", "model-picker.js", "context-vial.js", "launcher.cjs", "windows.cjs", "assets", "skills", "prism"]:
-    p = plugin / item
-    for f in (sorted(p.rglob("*")) if p.is_dir() else [p]):
-        if f.is_file():
-            entries[f.relative_to(plugin).as_posix()] = f.read_bytes()
-def dump(obj):
-    return (json.dumps(obj, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
-inventory = {name: hashlib.sha256(content).hexdigest() for name,content in entries.items()}
-entries["release-files.json"] = dump(inventory)
-bootstrap = r"""@echo off
-setlocal
-set "PRISM_SETUP=%~dp0plugins\codex-prism\windows.cjs"
-set "PRISM_QUIET="
-if /i "%~1"=="--quiet" set "PRISM_QUIET=--quiet"
-"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; $p=Get-AppxPackage -Name 'OpenAI.Codex' | Select-Object -First 1; if (!$p) { throw 'Install Codex Desktop for Windows first.' }; $node=Join-Path $p.InstallLocation 'app\resources\cua_node\bin\node.exe'; if ($env:PRISM_QUIET) { & $node $env:PRISM_SETUP install --quiet } else { & $node $env:PRISM_SETUP install }; exit $LASTEXITCODE"
-set "PRISM_RESULT=%ERRORLEVEL%"
-if not "%PRISM_RESULT%"=="0" if not defined PRISM_QUIET pause
-exit /b %PRISM_RESULT%
-"""
-delivery = {"Install.cmd": bootstrap.replace("\n", "\r\n").encode("ascii"), "README.md": entries["README.md"],
-            ".agents/plugins/marketplace.json": dump(catalog), **{"plugins/codex-prism/"+k:v for k,v in entries.items()}}
 temp = release.with_suffix(".zip.tmp")
-with ZipFile(temp, "w") as z:
-    for name, content in sorted(delivery.items()):
-        info = ZipInfo(name, date_time=(2026,12,2,0,0,0)); info.compress_type = ZIP_DEFLATED
-        z.writestr(info,content,compresslevel=9)
-with ZipFile(temp) as z:
-    assert z.testzip() is None and len(z.namelist())==len(delivery)
-os.replace(temp,release)
-print(release, release.stat().st_size, hashlib.sha256(release.read_bytes()).hexdigest())
+with ZipFile(temp, "w") as archive:
+    for name, data in sorted(entries.items()):
+        info = ZipInfo(name, date_time=(2026, 12, 12, 0, 0, 0))
+        info.create_system = 0
+        info.compress_type = ZIP_DEFLATED
+        archive.writestr(info, data, compresslevel=9)
+with ZipFile(temp) as archive:
+    if archive.namelist() != sorted(entries) or any(archive.read(k) != v for k, v in entries.items()):
+        raise ValueError("Archive verification failed")
+os.replace(temp, release)
+print(release, len(entries), "files", hashlib.sha256(release.read_bytes()).hexdigest())

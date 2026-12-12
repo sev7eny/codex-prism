@@ -1,4 +1,5 @@
 /* Codex appearance bindings. Adapted 2026-12-03 from Obsidian Prism v1.0.8 by RMvdesi. GPL-3.0-only. */
+/* Modified 2026-12-12 for the unofficial Codex port: 1.1.0 workbench, streaming fast path and foreground-only rendering. */
 const html = document.documentElement;
 const media = matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
@@ -9,14 +10,14 @@ const popupSelector = '[role="menu"],[role="listbox"]';
 const chatActivity = '[data-live-response-surface],[data-talvt-turn-state],[data-codex-approval-surface],[data-request-input-dismiss]';
 const watched = [rootSelector,'[data-composer-surface-variant]',homeHints,rowSelector,popupSelector,
   chatActivity,'[data-request-input-activity-root]','button[aria-label="Stop" i]','button[aria-label="停止"]','button[aria-label="停止生成"]',
-  '[data-sidebar-navigation-root]','.codex-prism-settings-button','[data-app-shell-main-surface]','[data-thread-scroll-footer]',
+  '[data-sidebar-navigation-root]','[data-app-shell-header-toolbar]','.codex-prism-settings-button','[data-app-shell-main-surface]','[data-thread-scroll-footer]',
   '[data-model-picker-view]','[role="menuitemradio"][aria-checked]','span[role="img"].text-codex-description[aria-label]',
   '[data-prism-context-trigger]','[role="tooltip"]','[data-model-selection-label]','[data-selected-reasoning-effort]'].join(',');
 let home = null, card = null, owner = null, stage = null, rig = null, studio = null, layers = [];
 let onHomePage = false;
 let chatSeat = null;
 let lastModel, lastEffort, modelOwner;
-let indicator = null, activeRow = null, previousRect = null;
+let indicator = null, activeRow = null, previousRect = null, indicatorMotion = null;
 let gone = false, composing = false, queued = 0, theme = '', quiet = null, boxes = new Set(), previousSettings = null;
 const css = document.createElement('style');
 css.id = 'codex-prism-appearance';
@@ -38,10 +39,17 @@ function visible(el) {
 Object.assign(html.dataset,{agCsStyle:'codex',agCsPalette:'obsidian',agCsLightPreset:'crystal',agCsCorners:'balanced',
   agCsPerfMode:'balanced',agCsAccent:'follow',agCsHome:'studio'});
 const wallpaper=createPrismWallpaper();
-const settings = createPrismSettings(() => reconcile(), wallpaper);
+const settings = createPrismSettings(wallpaperOnly => {
+  if (gone) return;
+  if (wallpaperOnly===true && owner?.isConnected) {
+    wallpaper.sync(owner.closest('[data-app-shell-pane-content-viewport],[data-app-shell-main-surface],main'),settings.value,reduced(),!onHomePage);
+    previousSettings=settings.value;
+  } else reconcile();
+}, wallpaper);
 const modelPicker = createCodexModelPicker(() => settings.value);
 const contextVial = createCodexContextVial(() => settings.value,reduced,ev=>{ if (!reduced()) rig?.notify(ev,{}); });
 const streamFade = createCodexStreamFade();
+const workbench=typeof createPrismWorkbench==='function'?createPrismWorkbench({reduced}):null;
 globalThis.__agPrismReducedMotion = reduced;
 const motion = globalThis.__agMotionEngine;
 const micro = motion.bindMicroInteractions(document);
@@ -120,10 +128,17 @@ function updateComposer(nextOwner,nextCard) {
   return true;
 }
 
+function stopGlide() {
+  indicatorMotion?.cancel();
+  indicatorMotion=null;
+}
 function updateIndicator() {
   const next=[...document.querySelectorAll(rowSelector)].find(visible) || null;
-  if (next===activeRow && (!next || indicator?.isConnected)) return;
+  if (reduced() && indicatorMotion) stopGlide();
+  if (next===activeRow && (!next || indicator?.parentElement===next)) return;
   const old=indicator?.isConnected ? indicator.getBoundingClientRect() : previousRect;
+  // Sample the in-flight location first. A rapid second switch starts from this point.
+  stopGlide();
   indicator?.remove(); activeRow=next; previousRect=null;
   if (!next) return;
   positionAnchor(next);
@@ -131,11 +146,18 @@ function updateIndicator() {
   indicator.className='prism-sidebar-indicator'; indicator.setAttribute('aria-hidden','true');
   next.append(indicator);
   previousRect=indicator.getBoundingClientRect();
-  if (old && old.height && !reduced()) motion.glideIndicator(indicator,old,previousRect,{durationMs:120});
+  if (!old?.height || reduced() || document.hidden) return;
+  // Long jumps and sidebar reflows should not send a streak across unrelated rows.
+  const distance=Math.abs(old.top-previousRect.top);
+  if (distance>Math.max(96,previousRect.height*6) || Math.abs(old.left-previousRect.left)>24 ||
+      settings.value.motion==='subtle') {
+    indicatorMotion=motion.spring(indicator,[{opacity:.25},{opacity:1}],{slot:'glide',durationMs:120});
+  } else {
+    indicatorMotion=motion.glideIndicator(indicator,old,previousRect,{durationMs:120});
+  }
 }
 
 function reconcile() {
-  queued=0;
   if (gone) return;
   const mode=isDark()?'dark':'light', silent=reduced(), changed=mode!==theme || silent!==quiet;
   const prefs=settings.value, prefsChanged=prefs!==previousSettings;
@@ -212,29 +234,70 @@ function reconcile() {
   }
   if (newCard || menuChanged) stage?.toggleAttribute('data-prism-menu-open',!!menus.size);
   if (changed || homeChanged || newCard || menuChanged || prefsChanged) rim.rescanNow();
-  settings.mount([...document.querySelectorAll('[data-sidebar-navigation-root]')].find(visible));
+  const sidebar=[...document.querySelectorAll('[data-sidebar-navigation-root]')].find(node=>{
+    if(!visible(node)||node.closest('[aria-hidden="true"]'))return false;
+    const rect=node.getBoundingClientRect();
+    return rect.width>44&&rect.right>44&&rect.left<innerWidth;
+  });
+  settings.mount(sidebar);
   modelPicker.sync(prefs.pickerMode);
   contextVial.sync(card);
   updateIndicator();
+  workbench?.sync(sidebar,onHomePage?null:nextOwner?.closest('[data-app-shell-pane-content-viewport]')||main||null,activeRow);
 }
 function schedule() {
-  if (!gone && !queued) queued=requestAnimationFrame(reconcile);
+  if (!gone && !queued) queued=requestAnimationFrame(() => {
+    queued=0;
+    reconcile();
+  });
 }
-const touchesLayout = node => node.nodeType===1 && (node.matches(watched) || (node.firstElementChild && node.querySelector(watched)));
+const watchedAttributes = watched+',[data-app-action-sidebar-thread-row],[data-app-shell-active-page]';
+function touchesLayout(nodes) {
+  // Every root selector in watched needs at least one attribute. A plain wrapper
+  // can still contain an interesting descendant, even in a removed subtree.
+  for (let i=0, n=nodes.length; i<n; i++) {
+    const node=nodes[i];
+    if (node.nodeType!==1) continue;
+    // Syntax highlighters replace many class-only leaves in one mutation.
+    // The settings button is the sole class-only match in watched.
+    if (n>8 && !node.firstElementChild && node.attributes.length===1 &&
+        node.hasAttribute('class') && !node.classList.contains('codex-prism-settings-button')) continue;
+    if ((node.hasAttributes() && node.matches(watched)) ||
+        (node.firstElementChild && node.querySelector(watched))) return true;
+  }
+  return false;
+}
 const observer=new MutationObserver(records=>{
+  // A pending reconciliation reads the final DOM; no need to classify more
+  // records in the same frame. Direct settings updates keep this ticket alive.
+  if (gone) return;
+  if (workbench?.live) workbench.affected(records);
+  if (queued) return;
+  if ((stage && !stage.isConnected) || (studio && home && settings.value.home==='studio' && !studio.isConnected)) {
+    schedule(); return;
+  }
   for (const change of records) {
     if (change.type==='attributes') {
-      if (change.target===html || change.target.matches(watched+',[data-app-action-sidebar-thread-row],[data-app-shell-active-page]') ||
-          change.attributeName==='data-live-response-surface' || change.attributeName==='data-talvt-turn-state' ||
-          (change.attributeName==='aria-label' && owner?.contains(change.target)) ||
-          ((change.attributeName==='hidden' || change.attributeName==='inert') && change.target.querySelector(rootSelector))) { schedule(); return; }
-    } else if ([...change.addedNodes,...change.removedNodes].some(touchesLayout) ||
-      (stage && !stage.isConnected) || (studio && home && settings.value.home==='studio' && !studio.isConnected)) { schedule(); return; }
+      const {target,attributeName}=change;
+      if (attributeName==='data-live-response-surface' || attributeName==='data-talvt-turn-state') {
+        // Frameworks can reassert the exact same turn state for every token.
+        if (change.oldValue===target.getAttribute(attributeName)) continue;
+        schedule(); return;
+      }
+      if (attributeName==='data-app-shell-sidebar-open'||(attributeName==='aria-expanded'&&target.hasAttribute('data-app-shell-sidebar-trigger'))) {schedule();return}
+      if (attributeName==='aria-expanded') continue;
+      if (target===html || target.matches(watchedAttributes) ||
+          (attributeName==='aria-label' && owner?.contains(target)) ||
+          ((attributeName==='hidden' || attributeName==='inert') && target.querySelector(rootSelector))) { schedule(); return; }
+    } else if(change.target?.localName==='code'&&change.target.parentElement?.localName==='pre') {
+      // Highlighted tokens contain no host controls. Skip both added and removed token lists.
+      continue;
+    } else if (touchesLayout(change.addedNodes) || touchesLayout(change.removedNodes)) { schedule(); return; }
   }
 });
-observer.observe(html,{subtree:true,childList:true,attributes:true,attributeFilter:['data-theme','data-reduced-motion',
+observer.observe(html,{subtree:true,childList:true,attributes:true,attributeOldValue:true,attributeFilter:['data-theme','data-reduced-motion',
   'data-startup-reduced-motion','data-composer-placement','data-app-shell-active-page','data-app-action-sidebar-thread-active',
-  'data-model-picker-view','data-model-selected','data-model-selection-label','data-selected-reasoning-effort','data-live-response-surface','data-talvt-turn-state','aria-checked','aria-label','aria-describedby','disabled','aria-disabled','inert','hidden']});
+  'data-app-shell-sidebar-open','aria-expanded','data-model-picker-view','data-model-selected','data-model-selection-label','data-selected-reasoning-effort','data-live-response-surface','data-talvt-turn-state','aria-checked','aria-label','aria-describedby','disabled','aria-disabled','inert','hidden']});
 const events=new AbortController();
 const listen=(el,type,fn,opts={})=>el.addEventListener(type,fn,{...opts,signal:events.signal});
 function markNativeIcon(e) {
@@ -265,7 +328,9 @@ function windowState() {
   set(html,'data-ag-cs-win-blur',document.hidden || !document.hasFocus() ? '1':'0');
   if (document.hidden || !document.hasFocus()) caret.teardown();
   else caret.queue(false,false,true);
-  rim.pauseForOverlay(); if (!document.hidden) schedule();
+  rim.pauseForOverlay();
+  if(document.hidden)streamFade.dispose();
+  else {workbench?.defer();workbench?.resize();schedule();}
 }
 listen(window,'focus',windowState); listen(window,'blur',windowState); listen(document,'visibilitychange',windowState);
 listen(window,'resize',()=>{ caret.bumpMetricsEpoch(); rim.invalidateMetrics(); schedule(); });
@@ -283,6 +348,8 @@ listen(window,'pageshow',e=>{ if (e.persisted) schedule(); });
 listen(window,'pagehide',e=>{
   if (e.persisted) return;
   gone=true; observer.disconnect(); events.abort(); cancelAnimationFrame(queued);
+  stopGlide();
+  workbench?.dispose();
   streamFade.dispose();
   aura.unmount(); chatSeat?.removeAttribute('data-prism-chat-aura');
   contextVial.dispose(); modelPicker.dispose(); settings.dispose(); wallpaper.dispose(); micro.unbind(); caretLayout.disconnect(); caret.teardown(); ripple.unmount(); rim.teardown(); rig?.dispose();
