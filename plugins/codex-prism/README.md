@@ -1,6 +1,8 @@
 # Codex Prism 非官方移植版
 
-這是一個 Windows Codex Desktop 的非官方外觀移植，基於 RMvdesi 的 Obsidian Prism v1.0.8，採用 v1.0.9 工作台設計與 v1.1.0-beta.1 選定模組，並非 OpenAI 或原作者發布的官方產品。本機修改版 1.1.0-local.1，2026-12-12。採用 GPL-3.0-only，壓縮包包含可閱讀的完整程式碼。[原始專案](https://github.com/RMvdesi/obsidian-prism)・[Codex 移植版原始碼](https://github.com/sev7eny/codex-prism/tree/codex-port)
+這是一個 Windows Codex Desktop 的非官方外觀移植，基於 RMvdesi 的 Obsidian Prism v1.0.8，採用 v1.0.9 工作台設計與 v1.1.0-beta.1 選定模組，並非 OpenAI 或原作者發布的官方產品。本機修改版 1.1.0-local.2，2026-12-14。採用 GPL-3.0-only，壓縮包包含可閱讀的完整程式碼。[原始專案](https://github.com/RMvdesi/obsidian-prism)・[Codex 移植版原始碼](https://github.com/sev7eny/codex-prism/tree/codex-port)
+
+1.1.0-local.2 合併了 1.0.6 的訊息按鈕修正。使用者訊息下方的複製和編輯按鈕至少有 32 × 32 像素的可點區，按下時維持原尺寸。
 
 本機版沿用 1.0.6-local.3 的無終端啟動、重複啟動辨識和設定檔路徑修正。前版已延伸外觀到對話、標題列、側邊欄、輸入框與選單，沿用前版 Studio、桌布和串流效能改進。側邊欄選取光條在大幅跳轉時淡入，短距離切換沿用 120 毫秒移動。傳送按鈕沿用目前版本的介面標記，若 Codex 更新相關樣式可能回到原生外觀。動效遵守系統的減少動態效果設定。保留原有配色、預設、快捷方式和 v1 外觀檔格式。
 

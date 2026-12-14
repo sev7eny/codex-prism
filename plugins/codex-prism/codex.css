@@ -207,6 +207,9 @@ html[data-ag-cs-style="codex"] [data-user-message-bubble] {
   box-shadow:var(--prism-spec),var(--prism-rise) !important;
 }
 html[data-ag-cs-style="codex"] [data-user-message-bubble] [data-markdown-user-message] { color:inherit; }
+html[data-ag-cs-style="codex"] [class~="group/user-message"] .turn-action-controls button {
+  min-width:32px; min-height:32px; flex-shrink:0;
+}
 html[data-ag-cs-style="codex"] [data-turn-disclosure-button] {
   border-radius:var(--ag-cs-r-sm); color:var(--prism-dim);
 }

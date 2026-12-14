@@ -262,7 +262,7 @@ return ce===''||ce==='true'||ce==='plaintext-only'||gA(el,'role')==='textbox';
 }
 const isDis=el=>!el||Boolean(el.disabled||gA(el,'disabled')!==null||gA(el,'aria-disabled')==='true');
 function findPressBtn(target){
-if(!target||isThoughtExcluded(target)||target.closest?.('[data-app-action-sidebar-thread-row],[data-pw-handle]'))return null;
+if(!target||isThoughtExcluded(target)||target.closest?.('[data-app-action-sidebar-thread-row],[data-pw-handle],[class~="group/user-message"] .turn-action-controls'))return null;
 let cur=target,hit=null;
 while(cur){
 if(isEditable(cur)||gA(cur,'data-no-press-spring')!==null||isThoughtExcluded(cur))return null;
