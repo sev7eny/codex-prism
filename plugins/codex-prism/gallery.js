@@ -1,4 +1,4 @@
-/* Codex Prism, 2026-12-12. Gallery interactions adapted for Codex from
+/* Codex Prism, 2026-12-13. Gallery interactions adapted for Codex from
  * RMvdesi/obsidian-prism v1.1.0-beta.1, vendor/codex-flow/codex-flow-gallery.js.
  * GPL-3.0-only. Only paint loaded host images. No file lookup or media URLs in our DOM. */
 function createPrismGallery({panel, source, reduced}) {
@@ -276,9 +276,12 @@ function createPrismGallery({panel, source, reduced}) {
 
   let initialized=false;
   viewer.addEventListener('close',()=>{if(!disposed&&!viewer.open)refresh()});
+  function syncMotion() {
+    root.classList.toggle('prg-quiet',reduced());
+  }
   function refresh() {
     if (disposed || !root.isConnected) return;
-    root.classList.toggle('prg-quiet',reduced());
+    syncMotion();
     const nextItems=scan(source());
     if(initialized&&items.length===nextItems.length&&items.every((a,i)=>a.image===nextItems[i].image&&a.key===nextItems[i].key))return;
     initialized=true;
@@ -301,5 +304,5 @@ function createPrismGallery({panel, source, reduced}) {
     root.remove();
   }
   refresh();
-  return {refresh,dispose};
+  return {refresh,dispose,syncMotion};
 }

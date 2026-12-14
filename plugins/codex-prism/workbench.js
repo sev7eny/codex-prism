@@ -1,5 +1,6 @@
-/* Codex Prism 1.1.0. Inspired by RMvdesi's Prism Dock, codexFlow and sideStage.
- * Windows desktop implementation, 2026-12-12. GPL-3.0-only. */
+/* Codex Prism 1.1.1. Inspired by RMvdesi's Prism Dock, codexFlow and sideStage.
+ * Windows desktop implementation, 2026-12-12. GPL-3.0-only.
+ * Modified 2026-12-13 for adaptive sizing and interruptible transitions. */
 function createPrismWorkbench({reduced}) {
   const doc=document;
   const svgNS='http://www.w3.org/2000/svg';
@@ -29,7 +30,14 @@ function createPrismWorkbench({reduced}) {
     b.addEventListener('click',fn);return b;
   }
   const attr=(a,k,v)=>{if(a.getAttribute(k)!==String(v))a.setAttribute(k,String(v))};
-  const readWidth=()=>{try{return Number(localStorage.getItem('codex-prism.dock-width.v1'))||364}catch{return 364}};
+  const motionAllowed=()=>!reduced()&&['standard','ultra'].includes(doc.documentElement.dataset.agCsMotion);
+  const readWidth=()=>{
+    try{
+      const saved=Number(localStorage.getItem('codex-prism.dock-width.v1'));
+      if(saved>=310&&saved<=560)return saved;
+    }catch{}
+    return null;
+  };
   const storeWidth=()=>{try{localStorage.setItem('codex-prism.dock-width.v1',String(width))}catch{}};
   const safeText=(s,n)=>String(s||'').replace(/\s+/g,' ').trim().slice(0,n);
   const turnSel='[data-chatgpt-conversation-turn],[data-talvt-turn-state]';
@@ -37,7 +45,7 @@ function createPrismWorkbench({reduced}) {
   const valid=a=>!!a?.isConnected&&!a.closest(disabled)&&a.getClientRects().length&&(!a.checkVisibility||a.checkVisibility({visibilityProperty:true}));
   const getScope=()=>scope?.isConnected?scope:null;
   const tabs=[['flow','執行步驟'],['gallery','圖片畫廊'],['split','對照閱讀']];
-  let paneSize=null, scope=null, identity='', title='', section='flow', dock=null, body=null, grip=null, reserved=null,
+  let exiting=null, paneSize=null, scope=null, identity='', title='', section='flow', dock=null, body=null, grip=null, reserved=null,
     tabButtons, refresh, fullBtn, gallery=null, timer=0, sizeRaf=0, width=readWidth(), sizedWidth=0, lifeline=null,
     active=0, second=-1, fullscreen=false, modal=false, dragging=null, snapshots=[], stepEntries=[], undone=[],pinFocus=null;
   const toggle=btn(null,'pw-launch','工作台','dock',()=>dock?close():open(),true);
@@ -64,8 +72,13 @@ function createPrismWorkbench({reduced}) {
     if(changed||dock)title=safeText(row?.querySelector('[data-thread-title]')?.textContent,64);
     if(!dock)return;
     if(!dock.isConnected){close(false);return}
+    gallery?.syncMotion();
+    if(!changed)trackSummary(scope);
+    if(!motionAllowed() && playing.size)for(const a of playing)a.cancel();
     if(changed){
-      paneSize?.disconnect();if(scope)paneSize?.observe(scope);
+      paneSize?.disconnect();summaries.clear();
+      if(scope)paneSize?.observe(scope);
+      trackSummary(scope);
       undone=[];stepEntries=[];queueSize();
       if(section==='gallery'){gallery?.dispose();gallery=null;render()}
       else if(section==='flow')refreshFlow(true);
@@ -76,6 +89,31 @@ function createPrismWorkbench({reduced}) {
   function unreserve(){
     reserved?.removeAttribute('data-pw-inset');reserved?.style.removeProperty('--pw-space');reserved=null;
   }
+  // Observe all native summary cards in this pane, including hidden cards retained
+  // during a thread switch. Only measure visible inline cards in the resize frame.
+  const summaries=new Set();
+  const summarySelector='[data-summary-panel-variant="summary"]';
+  function trackSummary(seat){
+    for(const card of summaries){
+      if(seat?.contains(card)&&card.matches(summarySelector))continue;
+      paneSize?.unobserve(card);summaries.delete(card);queueSize();
+    }
+    for(const card of seat?.querySelectorAll(summarySelector)??[]){
+      if(summaries.has(card))continue;
+      summaries.add(card);paneSize?.observe(card);queueSize();
+    }
+  }
+  function summaryWidth(rect){
+    if(!rect)return 0;
+    let occupied=0;
+    for(const card of summaries){
+      if(!valid(card)||card.closest('dialog,[role="dialog"],[popover],[data-radix-popper-content-wrapper]'))continue;
+      const box=card.getBoundingClientRect();
+      if(box.width<120||box.height<=0||box.width>rect.width*.55||box.bottom<=rect.top||box.top>=rect.bottom)continue;
+      if(box.left>=rect.left+rect.width*.4&&box.left<rect.right)occupied=Math.max(occupied,Math.ceil(box.width)+20);
+    }
+    return occupied;
+  }
   function resize(){
     if(!dock)return;
     if(dock.querySelector('.prg-viewer[open]'))return;
@@ -84,9 +122,16 @@ function createPrismWorkbench({reduced}) {
     const rect=seat?.getBoundingClientRect();
     const right=rect?Math.min(innerWidth,rect.right+(reserved?sizedWidth:0)):innerWidth;
     const room=rect?right-Math.max(0,rect.left):0;
-    const split=!!seat&&!fullscreen&&room>=800&&rect.height>390;
-    const upper=Math.max(310,Math.min(560,Math.floor(room-480)));
-    sizedWidth=Math.min(upper,Math.max(310,width));
+    const rail=summaryWidth(rect);
+    const split=!!seat&&!fullscreen&&room>=(rail?rail+640+310:800)&&rect.height>390;
+    // Defer automatic modal switches until editing ends, including during IME composition.
+    if(!split&&!fullscreen&&reserved&&seat?.contains(doc.activeElement)&&
+       doc.activeElement.closest('[contenteditable=true],textarea,input'))return;
+    // A temporary clamp never overwrites the user's width preference.
+    const upper=Math.max(310,Math.min(560,Math.floor(room-(rail?rail+640:560))));
+    const preferred=width??Math.min(336,Math.round(room*.23));
+    sizedWidth=Math.min(upper,Math.max(310,preferred));
+    if(grip.hidden!==(!split||upper<=310))grip.hidden=!split||upper<=310;
     if(split){
       reserved=seat;attr(seat,'data-pw-inset','');
       if(seat.style.getPropertyValue('--pw-space')!==sizedWidth+'px')seat.style.setProperty('--pw-space',sizedWidth+'px');
@@ -107,6 +152,7 @@ function createPrismWorkbench({reduced}) {
   function queueSize(){if(dock&&!sizeRaf)sizeRaf=requestAnimationFrame(()=>{sizeRaf=0;resize()})}
   function open(){
     if(dock)return;
+    finishExit();
     pinFocus=doc.activeElement;
     lifeline=new AbortController();
     const signal=lifeline.signal;
@@ -130,16 +176,21 @@ function createPrismWorkbench({reduced}) {
     grip=el('div','pw-handle',dock);grip.dataset.pwHandle='';grip.tabIndex=0;grip.setAttribute('role','separator');
     attr(grip,'aria-orientation','vertical');attr(grip,'aria-label','調整工作台寬度');attr(grip,'aria-valuemin',310);
     grip.addEventListener('pointerdown',ev=>{
-      if(ev.button!==0||!ev.isPrimary)return;
+      if(grip.hidden||ev.button!==0||!ev.isPrimary)return;
+      dock.toggleAttribute('data-pw-dragging',true);
       grip.setPointerCapture(ev.pointerId);dragging=[ev.clientX,sizedWidth];ev.preventDefault();
     });
     grip.addEventListener('pointermove',ev=>{
-      if(!dragging||!grip.hasPointerCapture(ev.pointerId))return;
+      if(grip.hidden||!dragging||!grip.hasPointerCapture(ev.pointerId))return;
       width=Math.round(Math.min(+grip.getAttribute('aria-valuemax'),Math.max(310,dragging[1]+dragging[0]-ev.clientX)));queueSize();
     });
-    grip.addEventListener('lostpointercapture',()=>{dragging=null;storeWidth()});
+    grip.addEventListener('lostpointercapture',()=>{
+      if(!dragging)return;
+      dragging=null;dock.removeAttribute('data-pw-dragging');
+      if(width!==null)storeWidth();
+    });
     grip.addEventListener('keydown',ev=>{
-      if(!['ArrowLeft','ArrowRight','End','Home'].includes(ev.key))return;
+      if(grip.hidden||!['ArrowLeft','ArrowRight','End','Home'].includes(ev.key))return;
       ev.preventDefault();ev.stopPropagation();
       const max=+grip.getAttribute('aria-valuemax');
       width=Math.min(max,Math.max(310,ev.key==='Home'?310:ev.key==='End'?max:sizedWidth+(ev.key==='ArrowLeft'?20:-20)));
@@ -156,15 +207,40 @@ function createPrismWorkbench({reduced}) {
     doc.addEventListener('load',e=>{if(section==='gallery'&&e.target?.tagName==='IMG'&&getScope()?.contains(e.target))defer()}, {capture:true,signal});
     doc.addEventListener('click',e=>{if(section==='flow'&&e.target?.closest?.('[data-turn-disclosure-button]'))defer()}, {capture:true,signal});
     paneSize=new ResizeObserver(queueSize);if(scope)paneSize.observe(scope);
+    trackSummary(scope);
+    doc.addEventListener('focusout',e=>{
+      if(e.target.closest?.('[contenteditable=true],textarea,input'))queueSize();
+    },{capture:true,signal});
+    doc.addEventListener('click',e=>{
+      if(e.target.closest?.('[data-thread-summary-panel-toggle]'))queueSize();
+    },{capture:true,signal});
     toggle.removeAttribute('data-pw-pins');toggle.title='工作台';
     toggle.setAttribute('aria-expanded','true');
     resize();render();tabButtons[tabs.findIndex(t=>t[0]===section)].focus({preventScroll:true});
   }
+  function finishExit(){
+    exiting?.remove();exiting=null;
+  }
+  function dismiss(panel,animate){
+    // Release focus, input and the chat inset immediately. Never clone or reopen a closing dialog.
+    if(!animate||!panel.isConnected||!motionAllowed()){
+      panel.close();panel.remove();return;
+    }
+    panel.inert=true;
+    panel.setAttribute('data-pw-exit','');
+    panel.close();
+    const transitions=panel.getAnimations().filter(a=>a.transitionProperty==='opacity'||a.transitionProperty==='transform');
+    if(!transitions.length){panel.remove();return}
+    exiting=panel;
+    Promise.allSettled(transitions.map(a=>a.finished)).then(()=>{
+      if(exiting===panel)finishExit();
+    });
+  }
   function close(restore=true,keep=false){
     if(!dock){if(!keep)snapshots=[];return}
     clearTimeout(timer);timer=0;cancelAnimationFrame(sizeRaf);sizeRaf=0;
-    paneSize?.disconnect();paneSize=null;lifeline.abort();gallery?.dispose();gallery=null;unreserve();
-    dock.close();dock.remove();dock=null;body=grip=tabButtons=refresh=fullBtn=dragging=null;
+    paneSize?.disconnect();paneSize=null;summaries.clear();lifeline.abort();gallery?.dispose();gallery=null;unreserve();
+    dismiss(dock,restore&&!dragging);dock=null;body=grip=tabButtons=refresh=fullBtn=dragging=null;
     if(!keep){snapshots=[];active=0;second=-1}
     stepEntries=[];undone=[];fullscreen=false;modal=false;
     toggle.toggleAttribute('data-pw-pins',keep&&snapshots.length>0);
@@ -178,7 +254,23 @@ function createPrismWorkbench({reduced}) {
     fullBtn.title=fullscreen?'還原工作台':'全視窗';attr(fullBtn,'aria-label',fullBtn.title);
     fullBtn.focus({preventScroll:true});
   }
-  function select(k){if(k!==section){section=k;render()}}
+  const playing=new Set();
+  function feedback(node,from){
+    if(!motionAllowed())return;
+    node.getAnimations().find(a=>a.id==='pw-feedback')?.cancel();
+    const a=node.animate([from,{transform:'none',opacity:1}],{
+      id:'pw-feedback',duration:180,easing:'cubic-bezier(.2,.75,.25,1)'
+    });
+    playing.add(a);
+    a.onfinish=a.oncancel=()=>playing.delete(a);
+  }
+  function select(k){
+    if(k===section)return;
+    const index=key=>tabs.findIndex(t=>t[0]===key);
+    const shift=index(k)>index(section)?4:-4;
+    section=k;render();
+    feedback(body,{opacity:.72,transform:'translateX('+shift+'px)'});
+  }
   function render(){
     gallery?.dispose();gallery=null;body.replaceChildren();stepEntries=[];
     tabButtons.forEach((b,i)=>{const on=section===tabs[i][0];attr(b,'aria-selected',on);b.tabIndex=on?0:-1});
@@ -191,7 +283,7 @@ function createPrismWorkbench({reduced}) {
   function update(manual=false){
     if(section==='flow')refreshFlow(manual);
     if(section==='gallery'&&(manual||!dock.querySelector('.prg-viewer[open]')))gallery?.refresh();
-    if(manual&&!reduced())refresh.querySelector('svg')?.animate?.([{transform:'rotate(-125deg)'},{transform:'none'}],{duration:260,easing:'ease-out'});
+    if(manual)feedback(refresh.querySelector('svg'),{transform:'rotate(-105deg)'});
   }
   function defer(){
     if(!dock||timer||section==='split'||doc.hidden)return;
@@ -219,7 +311,7 @@ function createPrismWorkbench({reduced}) {
   function jump(a){
     if(!a?.isConnected||!getScope()?.contains(a))return;
     if(modal){if(fullscreen)expand();if(modal)close(false,true)}
-    a.scrollIntoView({block:'center',behavior:reduced()?'instant':'smooth'});
+    a.scrollIntoView({block:'center',behavior:motionAllowed()?'smooth':'instant'});
     a.focus({preventScroll:true});
   }
   function refreshFlow(force=false){
@@ -228,10 +320,10 @@ function createPrismWorkbench({reduced}) {
     if(!force&&body.childElementCount&&items.length===stepEntries.length&&items.every((v,i)=>{
       const p=stepEntries[i];return p.button===v.button&&p.done===v.done&&p.open===v.open&&p.label===v.label
     }))return;
-    const current=doc.activeElement,previous=stepEntries.find(e=>e.view===current)?.button;
+    const current=doc.activeElement,previous=stepEntries.find(e=>e.view===current||e.jump===current);
     const oldTop=body.scrollTop;
     stepEntries=items;body.replaceChildren();
-    if(!items.length){empty('flow','目前對話尚無工具執行步驟。','開始執行工具後，已載入的步驟會出現在這裡。');return}
+    if(!items.length){empty('flow','尚無執行步驟','此對話中已載入的工具步驟會列在這裡。');return}
     const line=el('div','pw-summary',body);
     const targets=items.filter(v=>v.done&&v.open);
     el('b','',line,items.length+' 組步驟');
@@ -252,15 +344,15 @@ function createPrismWorkbench({reduced}) {
       const li=el('li','pw-step',list);
       const b=btn(li,'pw-step-main',item.label,item.done?'check':'live',()=>{
         if(!item.done)return jump(item.button);
-        changeStep(item.button,!item.open);defer();
+        changeStep(item.button,item.button.getAttribute('aria-expanded')!=='true');defer();
       });
       item.view=b;
       const text=el('span','pw-step-text',b);el('strong','',text,item.label);el('small','',text,item.done?(item.open?'已展開':'已折疊'):'查看原步驟');
       if(item.done){attr(b,'aria-expanded',item.open);b.append(icon(item.open?'down':'right'))}
       else b.dataset.pwLive='';
-      btn(li,'pw-icon pw-jump','定位至對話','jump',()=>jump(item.button));
+      item.jump=btn(li,'pw-icon pw-jump','定位至對話','jump',()=>jump(item.button));
     }
-    const focusTarget=previous?items.find(i=>i.button===previous)?.view:
+    const focusTarget=previous?items.find(i=>i.button===previous.button)?.[previous.jump===current?'jump':'view']:
       current?.classList.contains('pw-fold')?body.querySelector('.pw-undo'):
       current?.classList.contains('pw-undo')?fold:null;
     if(focusTarget)focusTarget.focus({preventScroll:true});
@@ -359,6 +451,6 @@ function createPrismWorkbench({reduced}) {
   return {sync,defer,affected,resize:queueSize,
     get live(){return !!dock&&section!=='split'},
     get opened(){return !!dock},
-    dispose(){close(false);launcher.remove();toggle.remove();scope=null}
+    dispose(){finishExit();close(false);launcher.remove();toggle.remove();scope=null}
   };
 }

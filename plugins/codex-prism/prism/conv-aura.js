@@ -1,5 +1,5 @@
 /* Obsidian Prism 1.1.0-beta.1 by RMvdesi. Adapted to the Codex desktop surface, 2026-12-12. GPL-3.0-only. */
-// Conv Aura Controller
+// Conv Aura Controller. 2026-12-13: bound the light layer to the composer area.
 (function (root) {
   'use strict';
   const M = Math, mx = M.max, mn = M.min, ab = M.abs, sn = M.sin, pw = M.pow, rd = M.round, PI = M.PI, G = root || (typeof globalThis !== 'undefined' ? globalThis : window);
@@ -7,7 +7,8 @@
   let U;
   const getD = () => (typeof document !== 'undefined' ? document : null), isF = (v) => typeof v === 'function', fx = (n) => +n.toFixed(4), clR = (v) => mx(.08, mn(.98, fx(v)));
 
-  const CONV_AURA_HEIGHT_RATIO = 0.32, START_MS = 1150, COMP_MS = 1400, IDLE_MS = 1200, DEC_MS = 1600, DEC_CLR_MS = 400;
+  // Codex Prism · 2026-12-13. Bound the actual canvas as well as its CSS host.
+  const CONV_AURA_HEIGHT_RATIO = 0.14, CONV_AURA_MAX_HEIGHT = 104, START_MS = 1150, COMP_MS = 1400, IDLE_MS = 1200, DEC_MS = 1600, DEC_CLR_MS = 400;
   const ERR_MS = 900, LONG_TH_MS = 15000, LONG_C_MS = 1200, FOC_MS = 600, LIFT_MS = 720;
   const scaleConvReach = (r) => clR(r / CONV_AURA_HEIGHT_RATIO);
   const clamp01 = (v, fb = 1) => { const n = Number(v); return Number.isFinite(n) ? mx(0, mn(1, n)) : fb; };
@@ -352,7 +353,7 @@
       host.setAttribute('data-ag-no-i18n', '');
       host.setAttribute('aria-hidden', 'true');
       host.setAttribute(PH_A, initPhase);
-      for (const p of 'top:auto|bottom:0|left:0|right:0|height:32%'.split('|')) { const [k, v] = p.split(':'); host.style.setProperty(k, v, 'important'); }
+      for (const p of 'top:auto|bottom:0|left:0|right:0'.split('|')) { const [k, v] = p.split(':'); host.style.setProperty(k, v, 'important'); }
       const makeCanvas = (hidden) => {
         const cv = (getD() || docRef).createElement('canvas');
         cv.className = 'ag-cs-conv-glow';
@@ -556,7 +557,7 @@
 
       function applySize(w, parentH) {
         if (isH()) return relB();
-        const h = parentH > 0 ? mx(1, rd(parentH * CONV_AURA_HEIGHT_RATIO)) : 0;
+        const h = parentH > 0 ? mx(1, mn(CONV_AURA_MAX_HEIGHT,rd(parentH * CONV_AURA_HEIGHT_RATIO))) : 0;
         const pm = getPerfMode(), pmChg = pm !== lastPerfKey, dpr = cDpr(pm);
         lastPerfKey = pm;
         if (pmChg && rippleCore?.mountBrandHorizonGlow && (isPerf(pm) ? state.glow?.mode === '2d' : state.glow?.mode === 'none')) { mountGlow(0, 1); drawnOnce = false; }

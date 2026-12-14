@@ -1,4 +1,4 @@
-/* Codex Prism gallery for Windows. GPL-3.0-only. 2026-12-12. */
+/* Codex Prism gallery for Windows. GPL-3.0-only. 2026-12-12. Motion updated 2026-12-13. */
 .prg-root, .prg-viewer {
   box-sizing:border-box; min-width:0; font:13px/1.5 var(--font-sans,system-ui);
   color:var(--prism-ink); font-variant-numeric:tabular-nums;
@@ -95,6 +95,19 @@
   .prg-root:not(.prg-quiet) :is(.prg-preview:popover-open,.prg-viewer[open]) {
     transition:opacity var(--prism-fast,135ms) var(--ag-ease-out,ease-out);
     @starting-style { opacity:0; }
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:is([data-ag-cs-motion=standard],[data-ag-cs-motion=ultra]) .prg-root:not(.prg-quiet) {
+    & .prg-tile { transition:transform var(--prism-ui-enter) var(--prism-ui-ease); }
+    @media (hover:hover) and (pointer:fine) {
+      & .prg-thumb:enabled:hover .prg-tile { transform:scale(1.035); }
+    }
+    & .prg-thumb:focus-visible .prg-tile { transform:scale(1.035); }
+    & .prg-viewer[open] .prg-bar {
+      transition:opacity var(--prism-ui-fast) var(--prism-ui-ease),translate var(--prism-ui-enter) var(--prism-ui-ease);
+      @starting-style { opacity:0; translate:0 6px; }
+    }
   }
 }
 .prg-root.prg-quiet button { transition:none; }

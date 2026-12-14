@@ -1,5 +1,5 @@
 /* Codex adaptation, 2026-12-03. Optical materials from Obsidian Prism v1.0.8, RMvdesi. GPL-3.0-only. */
-/* Unofficial Codex Prism desktop surfaces, modified 2026-12-12. */
+/* Unofficial Codex Prism desktop surfaces, modified 2026-12-13. */
 html[data-ag-cs-style="codex"] {
   --color-surface: var(--content) !important;
   --color-surface-primary: var(--content) !important;
@@ -19,26 +19,30 @@ html[data-ag-cs-style="codex"][data-ag-cs-theme="light"] {
   --prism-menu: var(--ag-cs-menu-bg-l);
   --prism-menu-shadow: var(--_fs2);
 }
-/* Desktop chrome. Keep native hit targets, scrolling, disclosure and drag regions intact. */
+/* Codex Prism 1.1.1 · Windows reading surfaces and interaction timing, modified 2026-12-13.
+   Keep native hit targets, scrolling, disclosure and drag regions intact. */
 html[data-ag-cs-style="codex"] {
   --prism-ink:color-mix(in srgb,var(--foreground) 92%,var(--content));
-  --prism-dim:color-mix(in srgb,var(--foreground) 66%,var(--content));
+  --prism-dim:color-mix(in srgb,var(--foreground) 72%,var(--content));
   --prism-key:color-mix(in srgb,var(--ag-cs-accent) 74%,var(--foreground));
   --prism-hairline:color-mix(in srgb,var(--foreground) 11%,transparent);
   --prism-tint:color-mix(in srgb,var(--ag-cs-accent) 10%,transparent);
-  --prism-tint-strong:color-mix(in srgb,var(--ag-cs-accent) 18%,transparent);
+  --prism-tint-strong:color-mix(in srgb,var(--ag-cs-accent) 14%,transparent);
   --prism-glint:color-mix(in srgb,var(--ag-cs-accent) 38%,var(--ag-prism-iris));
   --prism-rim:color-mix(in srgb,var(--ag-cs-accent) 33%,transparent);
   --prism-rise:0 9px 24px -13px #0009,0 2px 5px -2px #0003;
   --prism-spec:inset 0 1px 0 #ffffff10;
-  --prism-deck:color-mix(in srgb,var(--card) 94%,var(--ag-cs-accent));
-  --prism-rail:color-mix(in srgb,var(--sidebar) 94%,var(--ag-cs-accent));
-  --prism-paper:color-mix(in srgb,var(--content) 97%,var(--ag-cs-accent));
+  --prism-deck:color-mix(in srgb,var(--card) 97%,var(--ag-cs-accent));
+  --prism-rail:color-mix(in srgb,var(--sidebar) 70%,var(--card));
+  --prism-paper:color-mix(in srgb,var(--content) 99%,var(--ag-cs-accent));
   --prism-depth:var(--ag-ambient-mul,1);
-  --prism-fast:135ms;
-  --prism-move:190ms;
-  --prism-colors:color var(--prism-fast) var(--ag-ease-standard),background-color var(--prism-fast) var(--ag-ease-standard),
-    border-color var(--prism-fast) var(--ag-ease-standard),box-shadow var(--prism-move) var(--ag-ease-out);
+  --prism-ui-ease:cubic-bezier(.2,.75,.25,1);
+  --prism-ui-fast:120ms;
+  --prism-ui-enter:180ms;
+  --prism-fast:var(--prism-ui-fast);
+  --prism-move:var(--prism-ui-enter);
+  --prism-colors:color var(--prism-fast) var(--prism-ui-ease),background-color var(--prism-fast) var(--prism-ui-ease),
+    border-color var(--prism-fast) var(--prism-ui-ease),box-shadow var(--prism-move) var(--prism-ui-ease);
 }
 html[data-ag-cs-style="codex"][data-ag-cs-theme="light"] {
   --prism-key:color-mix(in srgb,var(--ag-cs-accent) 60%,var(--foreground));
@@ -54,15 +58,18 @@ html[data-ag-cs-style="codex"][data-ag-cs-theme="light"][data-ag-cs-accent="ambe
 html[data-ag-cs-style="codex"][data-ag-cs-ambient="0"] { --prism-depth:0; }
 html[data-ag-cs-style="codex"][data-ag-cs-ambient="0.35"] { --prism-depth:.78; }
 html[data-ag-cs-style="codex"][data-ag-cs-ambient="0.7"] { --prism-depth:.92; }
-html[data-ag-cs-style="codex"][data-ag-cs-motion="subtle"] { --prism-fast:95ms; --prism-move:120ms; }
+html[data-ag-cs-style="codex"][data-ag-cs-motion="subtle"] { --prism-ui-fast:90ms; --prism-ui-enter:120ms; }
+html[data-ag-cs-style="codex"][data-ag-cs-motion="off"] { --prism-ui-fast:0ms; --prism-ui-enter:0ms; }
+@media (prefers-reduced-motion:reduce) {
+  html[data-ag-cs-style="codex"][data-ag-cs-motion] { --prism-ui-fast:0ms; --prism-ui-enter:0ms; }
+}
 html[data-ag-cs-style="codex"] body { color:var(--foreground); background-color:var(--background); }
 html[data-ag-cs-style="codex"] [data-app-shell-main-surface] { background-color:var(--content) !important; }
 html[data-ag-cs-style="codex"][data-ag-prism-mode="chat"]:not([data-ag-prism-wallpaper="on"]) [data-app-shell-main-surface] {
   background-color:var(--prism-paper) !important;
 }
 html[data-ag-cs-style="codex"] [data-app-shell-titlebar] {
-  background-color:var(--shell);
-  background-image:linear-gradient(110deg,var(--prism-tint),transparent 46%);
+  background-color:color-mix(in srgb,var(--shell) 45%,var(--prism-paper));
   box-shadow:inset 0 -1px var(--prism-hairline);
 }
 html[data-ag-cs-style="codex"] [data-app-shell-header-toolbar] button:not(:disabled,[aria-disabled="true"]):is(:hover,[aria-expanded="true"]) {
@@ -72,10 +79,7 @@ html[data-ag-cs-style="codex"] :is([data-app-shell-leading-sidebar],[data-sideba
   background-color:var(--prism-rail) !important;
 }
 html[data-ag-cs-style="codex"] [data-sidebar-navigation-root] {
-  background-image:
-    radial-gradient(130% 290px at 8% -5%,color-mix(in srgb,var(--ag-cs-accent) calc(16% * var(--prism-depth)),transparent),transparent 85%),
-    radial-gradient(110% 290px at 25% 104%,color-mix(in srgb,var(--prism-glint) calc(12% * var(--prism-depth)),transparent),transparent 95%),
-    linear-gradient(90deg,transparent 98%,var(--border));
+  background-image:linear-gradient(168deg,color-mix(in srgb,var(--ag-cs-accent) calc(5% * var(--prism-depth)),transparent),transparent 240px);
   box-shadow:inset -1px 0 var(--prism-hairline);
 }
 html[data-ag-cs-style="codex"] [data-sidebar-navigation-root] :is([data-sidebar-destination],[data-app-action-sidebar-project-row]) {
@@ -85,8 +89,7 @@ html[data-ag-cs-style="codex"] [data-sidebar-navigation-root] :is([data-sidebar-
   color:var(--prism-key);
 }
 html[data-ag-cs-style="codex"] [data-sidebar-navigation-root] [data-sidebar-destination][aria-current="page"] {
-  background-color:var(--prism-tint-strong); color:var(--foreground);
-  box-shadow:inset 0 0 0 1px var(--prism-tint-strong);
+  background-color:var(--prism-tint); color:var(--foreground);
 }
 html[data-ag-cs-style="codex"] [data-app-action-sidebar-section-toggle] {
   color:var(--prism-dim); font-weight:600; letter-spacing:.025em;
@@ -115,49 +118,49 @@ html[data-ag-cs-style="codex"] [data-app-action-sidebar-thread-row][data-app-act
 html[data-ag-cs-style="codex"] [data-app-action-sidebar-thread-active="true"] {
   color:var(--foreground) !important;
   background-color:var(--prism-tint-strong) !important;
-  background-image:linear-gradient(103deg,var(--prism-tint),transparent 92%) !important;
-  box-shadow:var(--prism-spec),inset 0 0 0 1px var(--prism-tint-strong);
+  background-image:none !important;
+  box-shadow:none;
 }
+/* Keep a distinct multi-selection state without stacking a bright outline on the active row. */
 html[data-ag-cs-style="codex"] [data-app-action-sidebar-thread-active="true"][data-app-action-sidebar-thread-selected="true"] {
-  box-shadow:inset 0 0 0 1px var(--prism-key);
+  background-color:color-mix(in srgb,var(--ag-cs-accent) 16%,transparent) !important;
+  box-shadow:inset 0 0 0 1px var(--prism-tint-strong);
 }
 html[data-ag-cs-style="codex"] [data-app-action-sidebar-thread-active="true"] [data-thread-title] { color:var(--foreground); font-weight:600; }
 .prism-position-anchor { position:relative !important; }
 .prism-sidebar-indicator {
-  position:absolute; inset:19% auto 19% 3px; width:3px; border-radius:999px;
-  background:linear-gradient(var(--_h2),var(--ag-cs-accent) 56%,var(--prism-glint)); box-shadow:var(--_sg);
+  position:absolute; inset:22% auto 22% 2px; width:2.5px; border-radius:999px;
+  background:var(--prism-key);
   pointer-events:none; z-index:1;
 }
 html[data-ag-cs-style="codex"] [data-sidebar-navigation-root] .codex-prism-settings-button {
-  box-shadow:inset 0 0 0 1px var(--prism-hairline); background-color:var(--_sr); color:var(--prism-ink);
+  box-shadow:none; background-color:transparent; color:var(--prism-dim);
 }
 html[data-ag-cs-style="codex"] [data-sidebar-navigation-root] .codex-prism-settings-button:hover {
-  background-color:var(--prism-tint); box-shadow:inset 0 0 0 1px var(--prism-rim);
+  background-color:var(--prism-tint); box-shadow:none; color:var(--foreground);
 }
 /* Composer. Paint the existing surface; never replace or reposition the editor. */
 html[data-ag-cs-style="codex"] [data-prism-composer] {
-  --composer-layout-surface-background:transparent;
+  --composer-layout-surface-background:var(--card);
   --composer-border-radius:calc(var(--ag-cs-r-lg) + 8px);
   --prism-edge:color-mix(in srgb,var(--foreground) 18%,transparent);
   border:1px solid transparent !important; border-radius:var(--composer-border-radius) !important;
-  background:
-    linear-gradient(112deg,var(--prism-deck),var(--card) 50%,color-mix(in srgb,var(--prism-glint) 5%,var(--card))) padding-box,
-    linear-gradient(114deg,var(--prism-rim),var(--prism-edge) 42%,color-mix(in srgb,var(--prism-glint) 36%,transparent)) border-box !important;
-  box-shadow:var(--prism-spec),var(--_cx) !important;
+  background:linear-gradient(135deg,var(--prism-deck),var(--card) 68%) padding-box,var(--card) !important;
+  border-color:var(--prism-edge) !important;
+  box-shadow:var(--prism-spec),var(--prism-rise) !important;
 }
 html[data-ag-cs-style="codex"] [data-prism-composer]:focus-within {
-  border-color:var(--prism-rim) !important;
-  box-shadow:var(--prism-spec),0 0 0 3px var(--prism-tint),
-    0 11px 35px -16px color-mix(in srgb,var(--ag-cs-accent) calc(42% * var(--prism-depth)),transparent),var(--_cx) !important;
+  border-color:color-mix(in srgb,var(--ag-cs-accent) 54%,var(--prism-edge)) !important;
+  box-shadow:var(--prism-spec),0 0 0 2px var(--prism-tint),var(--prism-rise) !important;
 }
 html[data-ag-cs-style="codex"] [data-prism-composer][data-composer-drag-active]:not([data-composer-drag-active="false"]) {
   border-color:var(--ag-cs-accent) !important; box-shadow:inset 0 0 0 2px var(--prism-rim),var(--_cx) !important;
 }
 html[data-ag-cs-style="codex"] [data-prism-composer][data-composer-surface-variant]::before {
   content:""; position:absolute; pointer-events:none; z-index:1;
-  inset:0 8% auto; height:1px;
+  inset:0 13% auto; height:1px;
   background:linear-gradient(90deg,transparent,var(--ag-cs-accent) 30%,var(--_h2) 49%,var(--prism-glint) 75%,transparent);
-  opacity:0; transform:scaleX(.38);
+  opacity:0; transform:scaleX(.12);
 }
 html[data-ag-cs-style="codex"] [data-prism-composer][data-composer-surface-variant]:focus-within::before {
   opacity:var(--prism-depth); transform:scaleX(1);
@@ -199,27 +202,22 @@ html[data-ag-cs-style="codex"] [data-user-message-bubble] {
   --user-message-text-color:var(--foreground);
   --user-message-background-color:var(--prism-deck);
   color:var(--foreground);
-  border:1px solid var(--prism-rim) !important;
-  border-radius:calc(var(--ag-cs-r-lg) + 7px) !important;
+  border:1px solid var(--prism-hairline) !important;
+  border-radius:calc(var(--ag-cs-r-lg) + 3px) !important;
   border-end-end-radius:var(--ag-cs-r-sm) !important;
   padding:10px 15px;
-  background:linear-gradient(108deg,var(--prism-tint),var(--prism-tint-strong)),var(--prism-deck) !important;
-  box-shadow:var(--prism-spec),var(--prism-rise) !important;
+  background:color-mix(in srgb,var(--card) 89%,var(--ag-cs-accent)) !important;
+  box-shadow:var(--prism-spec) !important;
 }
 html[data-ag-cs-style="codex"] [data-user-message-bubble] [data-markdown-user-message] { color:inherit; }
-html[data-ag-cs-style="codex"] [class~="group/user-message"] .turn-action-controls button {
-  min-width:32px; min-height:32px; flex-shrink:0;
-}
 html[data-ag-cs-style="codex"] [data-turn-disclosure-button] {
   border-radius:var(--ag-cs-r-sm); color:var(--prism-dim);
 }
 html[data-ag-cs-style="codex"] [data-turn-disclosure-button][aria-expanded="true"] {
   color:var(--prism-key); background-color:var(--prism-tint);
 }
-html[data-ag-cs-style="codex"] [data-history-section][data-open="true"] > [data-transcript-key],
-html[data-ag-cs-style="codex"] [data-turn-activity-window][data-open]:not([data-open="false"]) {
-  box-shadow:inset 2px 0 var(--prism-rim);
-}
+/* The host puts command icons and text at x=0 inside both activity wrappers.
+   Never draw a timeline over native transcript content. Only tint its disclosure. */
 html[data-ag-cs-style="codex"] [data-markdown-text-style="assistant-message"] {
   --markdown-link-color:var(--prism-key);
   --color-token-text-link-foreground:var(--prism-key);
@@ -232,8 +230,8 @@ html[data-ag-cs-style="codex"] [data-markdown-text-style="assistant-message"] :i
 }
 html[data-ag-cs-style="codex"] [data-markdown-text-style="assistant-message"] :is(p,li) strong:not(pre *,[data-code-block] *) { color:var(--foreground); }
 html[data-ag-cs-style="codex"] [data-markdown-text-style="assistant-message"] :is(p,li,td,th) > code:not([data-code-block-info]) {
-  border-radius:var(--ag-cs-r-sm); background-color:var(--prism-tint); color:var(--prism-key);
-  box-shadow:inset 0 0 0 1px var(--prism-tint-strong);
+  border-radius:5px; background-color:color-mix(in srgb,var(--foreground) 7%,transparent); color:var(--prism-ink);
+  box-shadow:none;
 }
 html[data-ag-cs-style="codex"] [data-markdown-text-style="assistant-message"] :is(p,li,td) > a[href]:not([role="button"]) {
   color:var(--prism-key); text-decoration:underline; text-decoration-thickness:1px;
@@ -241,7 +239,7 @@ html[data-ag-cs-style="codex"] [data-markdown-text-style="assistant-message"] :i
 }
 html[data-ag-cs-style="codex"] [data-markdown-text-style="assistant-message"] :is(p,li,td) > a[href]:hover { text-decoration-color:currentColor; }
 html[data-ag-cs-style="codex"] [data-markdown-text-style="assistant-message"] blockquote {
-  color:var(--secondary-foreground); border-inline-start:3px solid var(--ag-cs-accent);
+  color:var(--secondary-foreground); border-inline-start:2px solid var(--prism-rim); padding-inline-start:.85em;
   background:linear-gradient(100deg,var(--prism-tint),transparent 84%);
   border-start-end-radius:var(--ag-cs-r-md); border-end-end-radius:var(--ag-cs-r-md);
 }
@@ -261,12 +259,19 @@ html[data-ag-cs-style="codex"] [data-markdown-text-style="assistant-message"] pr
 html[data-ag-cs-style="codex"] [data-markdown-text-style="assistant-message"] :is([data-code-block],[data-markdown-copy="code-block"],[data-chatgpt-copy-code]) pre {
   border-radius:0 0 var(--ag-cs-r-lg) var(--ag-cs-r-lg); box-shadow:none;
 }
-html[data-ag-cs-style="codex"] [data-markdown-text-style="assistant-message"] :is(table,[data-markdown-table]) {
-  border-radius:var(--ag-cs-r-md); background-color:var(--card); box-shadow:inset 0 0 0 1px var(--prism-hairline);
+html[data-ag-cs-style="codex"] [data-markdown-text-style="assistant-message"] table {
+  border-radius:var(--ag-cs-r-md); background:var(--card);
+  box-shadow:inset 0 0 0 1px var(--prism-hairline);
 }
-html[data-ag-cs-style="codex"] [data-markdown-text-style="assistant-message"] table :is(th,td) { border-color:var(--prism-hairline); }
-html[data-ag-cs-style="codex"] [data-markdown-text-style="assistant-message"] table th { background-color:var(--prism-tint); color:var(--foreground); }
-html[data-ag-cs-style="codex"] [data-markdown-text-style="assistant-message"] table tbody tr:nth-child(even) { background-color:var(--_sr); }
+html[data-ag-cs-style="codex"] [data-markdown-text-style="assistant-message"] table :is(th,td) {
+  border-color:var(--prism-hairline); padding-inline:clamp(8px,1vw,14px);
+}
+html[data-ag-cs-style="codex"] [data-markdown-text-style="assistant-message"] table th {
+  background-color:color-mix(in srgb,var(--ag-cs-accent) 7%,var(--card)); color:var(--foreground);
+}
+html[data-ag-cs-style="codex"] [data-markdown-text-style="assistant-message"] table tbody tr:nth-child(even) {
+  background-color:color-mix(in srgb,var(--foreground) 2.5%,transparent);
+}
 html[data-ag-cs-style="codex"] :is([data-markdown-text-style="assistant-message"],[data-user-message-bubble],[data-prism-composer]) ::selection {
   background:color-mix(in srgb,var(--ag-cs-accent) 29%,var(--card)); color:var(--foreground);
 }
@@ -330,25 +335,38 @@ html[data-ag-cs-style="codex"] :is([role="menu"],[role="listbox"]) [role="separa
   }
   html[data-ag-cs-style="codex"]:is([data-ag-cs-motion="standard"],[data-ag-cs-motion="ultra"]) {
     & [data-prism-composer][data-composer-surface-variant]::before {
-      transition:transform .28s var(--ag-ease-out),opacity .16s ease;
+      transition:transform 240ms var(--prism-ui-ease),opacity var(--prism-ui-enter) var(--prism-ui-ease);
     }
     & [data-sidebar-navigation-root] :is([data-sidebar-destination],[data-app-action-sidebar-project-row]) > svg:first-child {
       transition:color var(--prism-fast) ease;
     }
     & :is([role="menu"],[role="listbox"]) {
-      transition:opacity .14s var(--ag-ease-out),scale .16s var(--ag-ease-out);
+      transition:opacity var(--prism-ui-fast) var(--prism-ui-ease),scale var(--prism-ui-enter) var(--prism-ui-ease);
       @starting-style { opacity:0; scale:.985; }
       &[data-ending-style] { opacity:0; scale:.985; }
     }
-    & [data-turn-activity-window][data-open]:not([data-open="false"]) {
-      transition:box-shadow var(--prism-move) var(--ag-ease-out);
-      @starting-style { box-shadow:inset 0 0 transparent; }
-    }
+    /* The host animates its own history height and opacity. */
     & [data-turn-disclosure-button] {
       @starting-style { color:var(--prism-key); background-color:var(--prism-tint); }
     }
+    /* Keep scroll height and click targets fixed. Only the new turn, not scrollback, enters. */
+    & [data-talvt-turn-state="in_progress"] > [data-user-message-bubble] {
+      transition:opacity var(--prism-ui-enter) var(--prism-ui-ease);
+      @starting-style { opacity:.64; }
+    }
+    & [data-prism-composer] [data-composer-trailing-controls]
+      button.size-token-button-composer.bg-composer-primary:enabled:not([aria-disabled="true"],[aria-busy="true"],[data-composer-voice-start],.bg-neutral-solid,.bg-codex-icon) > svg {
+      transition:translate var(--prism-ui-fast) var(--prism-ui-ease);
+    }
+    @media (hover:hover) and (pointer:fine) {
+      & [data-prism-composer] [data-composer-trailing-controls]
+        button.size-token-button-composer.bg-composer-primary:enabled:not([aria-disabled="true"],[aria-busy="true"],[data-composer-voice-start],.bg-neutral-solid,.bg-codex-icon):hover:not(:active) > svg {
+        translate:0 -1.5px;
+      }
+    }
     & [data-prism-composer] button[data-composer-attachment-pill] {
-      @starting-style { background-color:transparent; border-color:transparent; }
+      transition:var(--prism-colors),opacity var(--prism-ui-fast) var(--prism-ui-ease),translate var(--prism-ui-enter) var(--prism-ui-ease);
+      @starting-style { opacity:.5; translate:0 3px; background-color:transparent; border-color:transparent; }
     }
   }
 }
@@ -362,15 +380,30 @@ html[data-ag-cs-style="codex"] .agy-home { isolation:isolate; }
 html[data-ag-cs-style="codex"] [data-prism-home-layer] { background-color:transparent !important; }
 html[data-ag-cs-style="codex"] .agy-home > .ag-cs-ripple-host { z-index:-1; }
 [data-prism-chat-aura] { isolation:isolate; }
+/* The native footer owns its opaque scroll fade. Keep the aurora below the
+   reading area even for long windows or a single-line editor. */
 [data-prism-chat-aura] > .ag-cs-conv-aura-host {
-  position:absolute; inset:auto 0 0; height:32%; z-index:-1; overflow:hidden; pointer-events:none;
+  position:absolute; inset:auto 0 0; height:min(14%,104px); z-index:-1; overflow:hidden; pointer-events:none;
+  opacity:.46; mask-image:linear-gradient(to bottom,transparent 0%,#0005 48%,#000 100%);
 }
 .ag-cs-conv-glow { position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; }
 [data-prism-chat-aura] > .prism-wallpaper { z-index:-2; }
-[data-prism-chat-aura] > [data-mcp-app-scroll-host] { background-color:transparent; }
-[data-prism-chat-aura] :has(> [data-thread-scroll-footer] [data-thread-composer-backdrop])::before,
-[data-prism-chat-aura] :has(> [data-thread-scroll-footer] [data-thread-composer-backdrop])::after {
-  --color-surface:color-mix(in srgb,var(--content) 40%,transparent);
+/* Keep the native Summary action discoverable without altering its size or state. */
+html[data-ag-cs-style="codex"] [data-thread-summary-panel-toggle][aria-pressed="true"] {
+  background-color:var(--prism-tint);
+  color:var(--prism-key);
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-ag-cs-style="codex"]:is([data-ag-cs-motion="standard"],[data-ag-cs-motion="ultra"]) [data-thread-summary-panel-toggle] {
+    transition:background-color var(--prism-ui-fast) var(--prism-ui-ease),color var(--prism-ui-fast) var(--prism-ui-ease);
+  }
+}
+/* Confine optional conversation glyphs to the edges. The home canvas is unchanged. */
+html[data-ag-cs-style="codex"] .ag-cs-ripple-host[data-ripple-mode="conv"] {
+  opacity:.48; mask-image:linear-gradient(to right,#000 0%,transparent min(14%,150px),transparent max(86%,100% - 150px),#000 100%);
+}
+@media(max-width:760px) {
+  html[data-ag-cs-style="codex"] .ag-cs-ripple-host[data-ripple-mode="conv"] { opacity:.2; }
 }
 html[data-ag-cs-style="codex"] .agy-home :is(h1,[data-home-onboarding-region="header"] h2) {
   font-family:Newsreader,"Noto Serif SC","Songti SC",SimSun,Georgia,serif;
@@ -608,13 +641,19 @@ html[data-ag-cs-motion="off"] :is([data-prism-composer],.prism-sidebar-indicator
     & .prism-studio .prism-share>span { transition:transform .24s var(--ag-ease-out); }
     & .codex-prism-settings-button,& #codex-prism-settings :is(button,select) { transition:var(--_t2); }
   }
-  html:is([data-ag-cs-motion="standard"],[data-ag-cs-motion="ultra"]) {
-    & #codex-prism-settings .prism-scenes svg { transition:transform .26s var(--ag-ease-out); transform-origin:70% 60%; }
+  html[data-ag-cs-style="codex"]:is([data-ag-cs-motion="standard"],[data-ag-cs-motion="ultra"]) {
+    & #codex-prism-settings {
+      transition:opacity var(--prism-ui-fast) var(--prism-ui-ease),translate var(--prism-ui-enter) var(--prism-ui-ease),
+                 display var(--prism-ui-fast) allow-discrete,overlay var(--prism-ui-fast) allow-discrete;
+      &:not([open]) { translate:0 4px; }
+      @starting-style { &[open] { translate:0 7px; } }
+    }
+    & #codex-prism-settings .prism-scenes svg { transition:transform 240ms var(--prism-ui-ease); transform-origin:70% 60%; }
     @media (hover:hover) and (pointer:fine) {
       & #codex-prism-settings .prism-scenes button:hover svg { transform:scale(1.055); }
     }
     & :is(.prism-context-card,.prism-model-panel):popover-open {
-      transition:opacity .15s var(--ag-ease-out),translate .18s var(--ag-ease-out);
+      transition:opacity var(--prism-ui-fast) var(--prism-ui-ease),translate var(--prism-ui-enter) var(--prism-ui-ease);
       @starting-style { opacity:0; translate:0 4px; }
     }
   }
@@ -709,3 +748,7 @@ html[data-prism-model-skin="1"] [data-model-picker-power-slider] [class*="Range-
   .prism-vial-column canvas { width:72px; height:165px; }
 }
 
+
+html[data-ag-cs-style="codex"] [class~="group/user-message"] .turn-action-controls button {
+  min-width:32px; min-height:32px; flex-shrink:0;
+}

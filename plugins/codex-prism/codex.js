@@ -1,5 +1,5 @@
 /* Codex appearance bindings. Adapted 2026-12-03 from Obsidian Prism v1.0.8 by RMvdesi. GPL-3.0-only. */
-/* Modified 2026-12-12 for the unofficial Codex port: 1.1.0 workbench, streaming fast path and foreground-only rendering. */
+/* Modified 2026-12-13 for the unofficial Codex port. 1.1.1 motion and native summary detection. */
 const html = document.documentElement;
 const media = matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
@@ -9,7 +9,7 @@ const rowSelector = '[data-app-action-sidebar-thread-active="true"]';
 const popupSelector = '[role="menu"],[role="listbox"]';
 const chatActivity = '[data-live-response-surface],[data-talvt-turn-state],[data-codex-approval-surface],[data-request-input-dismiss]';
 const watched = [rootSelector,'[data-composer-surface-variant]',homeHints,rowSelector,popupSelector,
-  chatActivity,'[data-request-input-activity-root]','button[aria-label="Stop" i]','button[aria-label="停止"]','button[aria-label="停止生成"]',
+  chatActivity,'[data-summary-panel-variant]','[data-request-input-activity-root]','button[aria-label="Stop" i]','button[aria-label="停止"]','button[aria-label="停止生成"]',
   '[data-sidebar-navigation-root]','[data-app-shell-header-toolbar]','.codex-prism-settings-button','[data-app-shell-main-surface]','[data-thread-scroll-footer]',
   '[data-model-picker-view]','[role="menuitemradio"][aria-checked]','span[role="img"].text-codex-description[aria-label]',
   '[data-prism-context-trigger]','[role="tooltip"]','[data-model-selection-label]','[data-selected-reasoning-effort]'].join(',');
@@ -128,6 +128,20 @@ function updateComposer(nextOwner,nextCard) {
   return true;
 }
 
+/* Codex Prism · 2026-12-13. Signal a change of context without moving messages
+   or native click targets. Never replay on streaming or ordinary reconciliation. */
+const accents=new Set();
+function stopAccents() {
+  for(const a of accents) a.cancel();
+  accents.clear();
+}
+function revealLabel(node,slot) {
+  if(!node?.animate || reduced() || document.hidden || settings.value.motion==='subtle') return;
+  for(const a of accents) if(a.id===slot) { a.cancel(); accents.delete(a); }
+  const a=node.animate([{opacity:.65},{}],{id:slot,duration:180,easing:'cubic-bezier(.2,.75,.25,1)'});
+  accents.add(a);
+  a.onfinish=a.oncancel=()=>accents.delete(a);
+}
 function stopGlide() {
   indicatorMotion?.cancel();
   indicatorMotion=null;
@@ -136,6 +150,12 @@ function updateIndicator() {
   const next=[...document.querySelectorAll(rowSelector)].find(visible) || null;
   if (reduced() && indicatorMotion) stopGlide();
   if (next===activeRow && (!next || indicator?.parentElement===next)) return;
+  const oldId=activeRow?.getAttribute('data-app-action-sidebar-thread-id');
+  const newId=next?.getAttribute('data-app-action-sidebar-thread-id');
+  if (oldId && newId && oldId!==newId && !onHomePage) {
+    const heading=owner?.closest('[data-app-shell-main-surface],main')?.querySelector('[data-app-shell-page-header]');
+    if (heading && !heading.contains(document.activeElement)) revealLabel(heading,'prism-thread');
+  }
   const old=indicator?.isConnected ? indicator.getBoundingClientRect() : previousRect;
   // Sample the in-flight location first. A rapid second switch starts from this point.
   stopGlide();
@@ -170,6 +190,7 @@ function reconcile() {
   set(html,'data-ag-cs-code-font',prefs.codeFont); set(html,'data-ag-cs-ligatures',prefs.ligatures?'1':'0');
   set(html,'data-prism-compact',prefs.compact?'1':'0');
   set(html,'data-prism-model-skin',prefs.modelSkin?'1':'0');
+  if (silent || prefs.motion==='subtle') { if (accents.size) stopAccents(); }
   if ((silent && quiet!==true) || (previousSettings?.smoothCaret && !prefs.smoothCaret)) caret.teardown();
   if (prefs.smoothCaret && !silent && (prefsChanged || quiet)) caret.queue(false,false,true);
   previousSettings=prefs;
@@ -196,7 +217,10 @@ function reconcile() {
   const model = nextCard?.querySelector('[data-model-selection-label]')?.dataset.modelSelectionLabel;
   const effort = nextCard?.querySelector('[data-selected-reasoning-effort]')?.dataset.selectedReasoningEffort;
   if (!silent && nextOwner===modelOwner) {
-    if (lastModel && model && model!==lastModel) rig?.notify('model-shift',{});
+    if (lastModel && model && model!==lastModel) {
+      rig?.notify('model-shift',{});
+      revealLabel(nextCard?.querySelector('[data-model-selection-label]'),'prism-model');
+    }
     if (lastEffort && effort && effort!==lastEffort) rig?.notify('effort-tier',{tier:effort});
   }
   modelOwner=nextOwner; lastModel=model; lastEffort=effort;
@@ -279,6 +303,11 @@ const observer=new MutationObserver(records=>{
   for (const change of records) {
     if (change.type==='attributes') {
       const {target,attributeName}=change;
+      if (workbench?.opened && (attributeName==='data-summary-panel-variant' ||
+          ((attributeName==='inert'||attributeName==='hidden')&&
+           (target.matches('[data-summary-panel-variant]')||target.querySelector('[data-summary-panel-variant]'))))) {
+        workbench.resize();schedule();return;
+      }
       if (attributeName==='data-live-response-surface' || attributeName==='data-talvt-turn-state') {
         // Frameworks can reassert the exact same turn state for every token.
         if (change.oldValue===target.getAttribute(attributeName)) continue;
@@ -296,7 +325,7 @@ const observer=new MutationObserver(records=>{
   }
 });
 observer.observe(html,{subtree:true,childList:true,attributes:true,attributeOldValue:true,attributeFilter:['data-theme','data-reduced-motion',
-  'data-startup-reduced-motion','data-composer-placement','data-app-shell-active-page','data-app-action-sidebar-thread-active',
+  'data-startup-reduced-motion','data-summary-panel-variant','data-composer-placement','data-app-shell-active-page','data-app-action-sidebar-thread-active',
   'data-app-shell-sidebar-open','aria-expanded','data-model-picker-view','data-model-selected','data-model-selection-label','data-selected-reasoning-effort','data-live-response-surface','data-talvt-turn-state','aria-checked','aria-label','aria-describedby','disabled','aria-disabled','inert','hidden']});
 const events=new AbortController();
 const listen=(el,type,fn,opts={})=>el.addEventListener(type,fn,{...opts,signal:events.signal});
@@ -348,7 +377,7 @@ listen(window,'pageshow',e=>{ if (e.persisted) schedule(); });
 listen(window,'pagehide',e=>{
   if (e.persisted) return;
   gone=true; observer.disconnect(); events.abort(); cancelAnimationFrame(queued);
-  stopGlide();
+  stopGlide(); stopAccents();
   workbench?.dispose();
   streamFade.dispose();
   aura.unmount(); chatSeat?.removeAttribute('data-prism-chat-aura');
