@@ -1,3 +1,4 @@
+/* Modified for Codex Prism on 2026-12-19. Based on Obsidian Prism by RMvdesi. GPL-3.0-only. */
 /* Codex adaptation of the Obsidian Prism appearance controls (RMvdesi), 2026-12-02. GPL-3.0-only. */
 /* Unofficial Codex Prism local update, 2026-12-12. */
 function createPrismSettings(onChange, wallpaper) {
@@ -85,7 +86,7 @@ function createPrismSettings(onChange, wallpaper) {
     }
     for (const [name, control] of controls) {
       if (control.type === 'checkbox') control.checked = value[name];
-      else control.value = optionKey(name,value[name]);
+      else {control.value = optionKey(name,value[name]);control.title=control.selectedOptions?.[0]?.textContent||'';}
       const homeOnly = name === 'glow' || name === 'ripple';
       const animated = homeOnly || name === 'rim' || name === 'conversation';
       control.disabled = (homeOnly && value.home==='off') || (animated && (!value.ambient || value.motion==='off')) ||
@@ -150,44 +151,40 @@ function createPrismSettings(onChange, wallpaper) {
     }
     const path=(d,fill,opacity=1)=>part(svg,'path',{d,fill,opacity});
     const circle=(cx,cy,r,fill,opacity=1)=>part(svg,'circle',{cx,cy,r,fill,opacity});
+    // A small original family of engraved landscapes, composed on the same horizon.
+    const ice='var(--p-ice)',mist='var(--p-haze)',sky='var(--p-sky)';
+    path('M0 0H160V72H0Z',paint('sky',[sky,mist],true));
     if (id==='ultra') {
-      path('M0 0H160V72H0Z',paint('sky',['#17213f','#324292','#9569bc']));
-      const colors=['#ff9a98','#ffcb73','#a3f5d5','#64d9ff','#9690ff','#e89dff'];
-      colors.forEach((c,i)=>path('M110 37L160 '+(i*10+10)+'V'+(i*10+20)+'Z',c,.95));
-      path('M98 7L64 63H132Z',paint('facet',['#c1feff','#5f88ff','#dddfff']));
-      path('M98 7L102 43L64 63Z',paint('edge',['#fff','#9fe9ff','#4b5bd8']));
-      path('M98 7L132 63L102 43Z',paint('glint',['#c9cfff','#43409f','#fea6d7']));
-      path('M64 63L102 43L132 63Z','#29318d',.56);
-      path('M0 50L81 35L111 37L81 37L0 54Z','#f4feff');
-      path('M108 28L110 35L118 37L110 39L108 47L106 39L98 37L106 35Z','#fff');
-    } else if (id==='focus') {
-      path('M0 0H160V72H0Z',paint('sky',['#453973','#dd8195','#ffd38a'],true));
-      circle(108,34,18,'#fff5d6');
-      path('M0 56L49 41L73 46L87 40L117 48L160 25V72H0Z','#b76a83');
-      path('M0 36L26 49L65 28L90 49L99 48L135 64H0Z','#734c80');
-      path('M65 28L89 48L75 42L72 39L69 41Z','#f2a994');
-      path('M0 57L40 63L98 52L138 34L160 39V72H0Z','#49376a');
-      path('M0 68L55 52L85 59L115 66L160 44V72H0Z','#231f49');
-    } else {
-      path('M0 0H160V72H0Z',paint('sky',['#0e5362','#5bbcaa','#dfefb4'],true));
-      circle(116,20,10,'#ecffdc');
-      path('M0 39Q42 18 73 35T160 24V72H0Z','#3a9486');
-      path('M0 41Q50 20 96 44Q130 50 160 34V72H0Z','#156361');
-      path('M0 46H160V72H0Z',paint('water',['#96debd','#266f76'],true));
-      path('M102 48H130L112 49H108L123 51H107L118 53H103L119 56H110L121 58H107L126 61H102Z','#ebffc8',.72);
-      path('M0 43Q72 40 99 55L63 58L103 65L160 51V72H0Z','#123d43');
-      for (const [x,y,h] of [[81,54,21],[69,52,37],[57,53,25],[141,59,32],[153,58,43],[132,61,19]]) {
-        const pine=path('M0 0L-4 10H-2L-6 17H-3L-8 25H8L3 17H6L2 10H4Z','#123d43');
-        pine.setAttribute('transform','translate('+x+' '+(y-h)+') scale('+h/25+')');
+      for(let i=0;i<6;i++)path('M104 35 L160 '+(7+i*10)+' v5 Z',ice,.25+i*.1);
+      path('M105 6 72 63H139Z',ice);
+      path('M105 6 109 43 72 63Z',mist);
+      path('M72 63 109 43 139 63Z',sky,.7);
+      path('M105 6 139 63 109 43Z',paint('face',[ice,mist]));
+      path('M0 61 89 32 90 34 0 65Z',ice);
+    } else if(id==='focus'){
+      circle(108,32,17,ice);
+      path('M0 62 53 33 76 44 94 31 128 52 160 22V72H0Z',mist);
+      path('M0 40 51 55 85 27 117 54 160 32V72H0Z',sky,.68);
+      path('M85 27 106 45 89 38 85 40 78 38 70 40Z',ice,.85);
+      path('M0 70 50 49 90 62 160 41V72H0Z',sky);
+    }else{
+      circle(121,20,10,ice,.94);
+      for(let i=0;i<6;i++){
+        const y=25+i*8;
+        path('M0 '+y+' Q48 '+(y-16)+' 90 '+y+' T160 '+(y-3)+' V72 H0Z',sky,.28+i*.13);
       }
+      for(let i=0;i<4;i++)path('M'+(111+i*2)+' '+(33+i*4)+' h'+(20-i*4)+' v1 h-'+(20-i*4)+'Z',ice,.72-i*.1);
     }
-    for (const [x,y,r] of [[44,17,1],[73,10,.7],[137,9,.9],[55,24,.7],[127,19,.55],[89,21,.6]]) circle(x,y,r,'white',.78);
     return svg;
   }
   function open() {
     if (!dialog) {
       dialog=element('dialog','',document.body);
       dialog.id='codex-prism-settings';
+      const outside=e=>{const r=dialog.getBoundingClientRect();return e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
+      let backdrop=false;
+      dialog.addEventListener('pointerdown',e=>{backdrop=e.button===0&&outside(e)});
+      dialog.addEventListener('click',e=>{if(backdrop&&outside(e))dialog.close();backdrop=false});
       const header=element('div','',dialog); header.className='prism-settings-head';
       const heading=element('h2',title,header);
       heading.id='codex-prism-settings-title';
@@ -273,7 +270,7 @@ function createPrismSettings(onChange, wallpaper) {
           const keys=portableKeys.filter(k=>Object.hasOwn(data.preferences,k));
           if (!keys.length || keys.some(k=>data.preferences[k]!==normalized[k])) throw Error();
           change(Object.fromEntries(keys.map(k=>[k,normalized[k]])));
-        } catch { status.textContent=local('Could not import this appearance file.','无法导入此外观文件。','無法匯入此外觀設定檔。'); }
+        } catch { globalThis.__prismFX.error(status,local('Could not import this appearance file.','无法导入此外观文件。','無法匯入此外觀設定檔。'),restore); }
         finally {input.value='';}
       });
       const close=element('button',local('Done','完成','完成'),actions); close.type='button'; close.dataset.prismDone='';

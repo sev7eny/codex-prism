@@ -1,3 +1,4 @@
+/* Modified for Codex Prism on 2026-12-19. Based on Obsidian Prism by RMvdesi. GPL-3.0-only. */
 /* Codex adaptation, 2026-12-03. Optical materials from Obsidian Prism v1.0.8, RMvdesi. GPL-3.0-only. */
 /* Unofficial Codex Prism desktop surfaces, modified 2026-12-13. */
 html[data-ag-cs-style="codex"] {
@@ -36,9 +37,9 @@ html[data-ag-cs-style="codex"] {
   --prism-rail:color-mix(in srgb,var(--sidebar) 70%,var(--card));
   --prism-paper:color-mix(in srgb,var(--content) 99%,var(--ag-cs-accent));
   --prism-depth:var(--ag-ambient-mul,1);
-  --prism-ui-ease:cubic-bezier(.2,.75,.25,1);
-  --prism-ui-fast:120ms;
-  --prism-ui-enter:180ms;
+  --prism-ui-ease:var(--pt-codex_curve_3);
+  --prism-ui-fast:var(--pt-FAST);
+  --prism-ui-enter:var(--pt-SHORT);
   --prism-fast:var(--prism-ui-fast);
   --prism-move:var(--prism-ui-enter);
   --prism-colors:color var(--prism-fast) var(--prism-ui-ease),background-color var(--prism-fast) var(--prism-ui-ease),
@@ -58,10 +59,10 @@ html[data-ag-cs-style="codex"][data-ag-cs-theme="light"][data-ag-cs-accent="ambe
 html[data-ag-cs-style="codex"][data-ag-cs-ambient="0"] { --prism-depth:0; }
 html[data-ag-cs-style="codex"][data-ag-cs-ambient="0.35"] { --prism-depth:.78; }
 html[data-ag-cs-style="codex"][data-ag-cs-ambient="0.7"] { --prism-depth:.92; }
-html[data-ag-cs-style="codex"][data-ag-cs-motion="subtle"] { --prism-ui-fast:90ms; --prism-ui-enter:120ms; }
-html[data-ag-cs-style="codex"][data-ag-cs-motion="off"] { --prism-ui-fast:0ms; --prism-ui-enter:0ms; }
+html[data-ag-cs-style="codex"][data-ag-cs-motion="subtle"] { --prism-ui-fast:var(--pt-BRIEF); --prism-ui-enter:var(--pt-SUBTLE); }
+html[data-ag-cs-style="codex"][data-ag-cs-motion="off"] { --prism-ui-fast:var(--pt-REST); --prism-ui-enter:var(--pt-REST); }
 @media (prefers-reduced-motion:reduce) {
-  html[data-ag-cs-style="codex"][data-ag-cs-motion] { --prism-ui-fast:0ms; --prism-ui-enter:0ms; }
+  html[data-ag-cs-style="codex"][data-ag-cs-motion] { --prism-ui-fast:var(--pt-REST); --prism-ui-enter:var(--pt-REST); }
 }
 html[data-ag-cs-style="codex"] body { color:var(--foreground); background-color:var(--background); }
 html[data-ag-cs-style="codex"] [data-app-shell-main-surface] { background-color:var(--content) !important; }
@@ -328,17 +329,17 @@ html[data-ag-cs-style="codex"] :is([role="menu"],[role="listbox"]) [role="separa
     & [data-markdown-text-style="assistant-message"] :is([data-code-block],[data-chatgpt-copy-code]):not(button) {
       transition:var(--prism-colors);
     }
-    & [data-markdown-text-style="assistant-message"] :is(p,li,td) > a[href] { transition:text-decoration-color var(--prism-fast) ease; }
+    & [data-markdown-text-style="assistant-message"] :is(p,li,td) > a[href] { transition:text-decoration-color var(--prism-fast) var(--pt-standard); }
     & [data-prism-composer][data-composer-surface-variant]::before {
-      transition:opacity var(--prism-fast) ease;
+      transition:opacity var(--prism-fast) var(--pt-standard);
     }
   }
   html[data-ag-cs-style="codex"]:is([data-ag-cs-motion="standard"],[data-ag-cs-motion="ultra"]) {
     & [data-prism-composer][data-composer-surface-variant]::before {
-      transition:transform 240ms var(--prism-ui-ease),opacity var(--prism-ui-enter) var(--prism-ui-ease);
+      transition:transform var(--pt-FOCUS) var(--prism-ui-ease),opacity var(--prism-ui-enter) var(--prism-ui-ease);
     }
     & [data-sidebar-navigation-root] :is([data-sidebar-destination],[data-app-action-sidebar-project-row]) > svg:first-child {
-      transition:color var(--prism-fast) ease;
+      transition:color var(--prism-fast) var(--pt-standard);
     }
     & :is([role="menu"],[role="listbox"]) {
       transition:opacity var(--prism-ui-fast) var(--prism-ui-ease),scale var(--prism-ui-enter) var(--prism-ui-ease);
@@ -627,18 +628,18 @@ html[data-ag-cs-motion="off"] :is([data-prism-composer],.prism-sidebar-indicator
 }
 @media (prefers-reduced-motion:no-preference) {
   html[data-ag-cs-motion]:not([data-ag-cs-motion="off"]) {
-    & #codex-prism-settings { transition:opacity .15s var(--ag-ease-standard),display .15s allow-discrete,overlay .15s allow-discrete; }
+    & #codex-prism-settings { transition:opacity var(--pt-FAST) var(--ag-ease-standard),display var(--pt-FAST) allow-discrete,overlay var(--pt-FAST) allow-discrete; }
     & #codex-prism-settings:not([open]) { opacity:0; pointer-events:none; }
-    & #codex-prism-settings::backdrop { transition:opacity .15s var(--ag-ease-standard),display .15s allow-discrete,overlay .15s allow-discrete; }
+    & #codex-prism-settings::backdrop { transition:opacity var(--pt-FAST) var(--ag-ease-standard),display var(--pt-FAST) allow-discrete,overlay var(--pt-FAST) allow-discrete; }
     & #codex-prism-settings:not([open])::backdrop { opacity:0; }
     @starting-style {
       & #codex-prism-settings[open],& #codex-prism-settings[open]::backdrop { opacity:0; }
     }
-    & #codex-prism-settings input[type="checkbox"] { transition:background-color .14s ease; }
-    & #codex-prism-settings input[type="checkbox"]::before { transition:transform .16s var(--ag-ease-out); }
-    & #codex-prism-settings summary::after { transition:transform .16s var(--ag-ease-out); }
-    & .prism-studio .ag-cs-home-ranges::before { transition:transform .19s var(--ag-ease-out); }
-    & .prism-studio .prism-share>span { transition:transform .24s var(--ag-ease-out); }
+    & #codex-prism-settings input[type="checkbox"] { transition:background-color var(--pt-REFRESH) var(--pt-standard); }
+    & #codex-prism-settings input[type="checkbox"]::before { transition:transform var(--pt-codex_160) var(--ag-ease-out); }
+    & #codex-prism-settings summary::after { transition:transform var(--pt-codex_160) var(--ag-ease-out); }
+    & .prism-studio .ag-cs-home-ranges::before { transition:transform var(--pt-codex_190) var(--ag-ease-out); }
+    & .prism-studio .prism-share>span { transition:transform var(--pt-FOCUS) var(--ag-ease-out); }
     & .codex-prism-settings-button,& #codex-prism-settings :is(button,select) { transition:var(--_t2); }
   }
   html[data-ag-cs-style="codex"]:is([data-ag-cs-motion="standard"],[data-ag-cs-motion="ultra"]) {
@@ -648,7 +649,7 @@ html[data-ag-cs-motion="off"] :is([data-prism-composer],.prism-sidebar-indicator
       &:not([open]) { translate:0 4px; }
       @starting-style { &[open] { translate:0 7px; } }
     }
-    & #codex-prism-settings .prism-scenes svg { transition:transform 240ms var(--prism-ui-ease); transform-origin:70% 60%; }
+    & #codex-prism-settings .prism-scenes svg { transition:transform var(--pt-FOCUS) var(--prism-ui-ease); transform-origin:70% 60%; }
     @media (hover:hover) and (pointer:fine) {
       & #codex-prism-settings .prism-scenes button:hover svg { transform:scale(1.055); }
     }
@@ -694,7 +695,7 @@ html[data-prism-model-skin="1"] [data-model-picker-power-slider] [class*="Range-
   background-size:53px 100%; opacity:.7;
 }
 @media (prefers-reduced-motion:no-preference) {
-  html:is([data-ag-cs-motion="standard"],[data-ag-cs-motion="ultra"])[data-prism-model-skin="1"] [data-model-picker-power-slider] [class*="Range-"]::after { animation:prism-effort-stars 2.8s linear infinite; }
+  html:is([data-ag-cs-motion="standard"],[data-ag-cs-motion="ultra"])[data-prism-model-skin="1"] [data-model-picker-power-slider] [class*="Range-"]::after { animation:prism-effort-stars var(--pt-codex_2800) linear infinite; }
 }
 @keyframes prism-effort-stars { to { background-position:-53px 0; } }
 

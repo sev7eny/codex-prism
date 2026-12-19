@@ -1,3 +1,4 @@
+/* Modified for Codex Prism on 2026-12-19. Based on Obsidian Prism by RMvdesi. GPL-3.0-only. */
 /* Codex context indicator and detail card, adapted 2026-12-03 from RMvdesi's Obsidian Prism. GPL-3.0-only. */
 function createCodexContextVial(getPrefs, reducedMotion, notify) {
   const selector = 'span[role="img"].text-codex-description[aria-label],span[data-prism-context-trigger]';
@@ -92,7 +93,7 @@ function createCodexContextVial(getPrefs, reducedMotion, notify) {
     clearTimeout(hideTimer);
     if (!pinned) hideTimer = setTimeout(() => {
       if (!pinned && !panel?.matches(':hover') && !host?.matches(':hover,:focus-visible')) close();
-    },180);
+    },globalThis.__prismTime.ms.HOVER_HIDE);
   }
   function open() {
     clearTimeout(hideTimer);

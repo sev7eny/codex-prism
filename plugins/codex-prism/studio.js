@@ -1,3 +1,4 @@
+/* Modified for Codex Prism on 2026-12-19. Based on Obsidian Prism by RMvdesi. GPL-3.0-only. */
 /* Codex Studio card for Obsidian Prism v1.0.8 (RMvdesi), 2026-12-02. GPL-3.0-only. */
 /* Codex Prism 1.1.0: collapsible activity summary and model counts, 2026-12-12. */
 function createStudio(rows) {
@@ -146,12 +147,12 @@ function createStudio(rows) {
       if (!item) continue;
       if (slot.name.textContent!==item.name) slot.name.textContent=slot.name.title=item.name;
       if (slot.total.textContent!==item.total) {
-        slot.total.textContent=item.total;
+        if(globalThis.__prismFX)globalThis.__prismFX.update(slot.total,item.total);else slot.total.textContent=item.total;
         slot.total.title=item.total+chats;
       }
       const value=item.percent+'%';
       if (slot.percent.textContent!==value) {
-        slot.percent.textContent=value;
+        if(globalThis.__prismFX)globalThis.__prismFX.update(slot.percent,value);else slot.percent.textContent=value;
         slot.bar.style.transform='scaleX('+(item.percent/100)+')';
       }
     }

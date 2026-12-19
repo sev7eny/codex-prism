@@ -1,7 +1,8 @@
+/* Modified for Codex Prism on 2026-12-19. Based on Obsidian Prism by RMvdesi. GPL-3.0-only. */
 /* Codex adaptation of Obsidian Prism's five-stage stream choreography, RMvdesi, 2026-12-03. GPL-3.0-only. */
 /* Modified 2026-12-12 for the unofficial Codex port: skip excluded batches and bound native range allocations. */
 function createCodexStreamFade() {
-  const stageMs = 60, maxRanges = 48;
+  const stageMs = globalThis.__prismTime.ms.STREAM, maxRanges = 48;
   const active = '[data-talvt-turn-state="in_progress"],[data-live-response-surface]';
   const prose = '[data-markdown-text-style="assistant-message"]';
   const skip = 'pre,code,button,[role="button"],[contenteditable="true"],[aria-hidden="true"],[hidden]';

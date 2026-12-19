@@ -1,7 +1,8 @@
+/* Modified for Codex Prism on 2026-12-19. Based on Obsidian Prism by RMvdesi. GPL-3.0-only. */
 /* Codex Prism 1.1.1. Inspired by RMvdesi's Prism Dock, codexFlow and sideStage.
  * Windows desktop implementation, 2026-12-12. GPL-3.0-only.
  * Modified 2026-12-13 for adaptive sizing and interruptible transitions. */
-function createPrismWorkbench({reduced}) {
+function createPrismWorkbench({reduced,settle}) {
   const doc=document;
   const svgNS='http://www.w3.org/2000/svg';
   const symbols={
@@ -257,19 +258,22 @@ function createPrismWorkbench({reduced}) {
   const playing=new Set();
   function feedback(node,from){
     if(!motionAllowed())return;
-    node.getAnimations().find(a=>a.id==='pw-feedback')?.cancel();
+    const previous=node.getAnimations().find(a=>a.id==='pw-feedback');
+    if(previous){
+      const current=getComputedStyle(node);
+      from={transform:current.transform,opacity:current.opacity};
+      previous.cancel();
+    }
     const a=node.animate([from,{transform:'none',opacity:1}],{
-      id:'pw-feedback',duration:180,easing:'cubic-bezier(.2,.75,.25,1)'
+      id:'pw-feedback',duration:settle.durationMs,easing:settle.easing
     });
     playing.add(a);
     a.onfinish=a.oncancel=()=>playing.delete(a);
   }
   function select(k){
     if(k===section)return;
-    const index=key=>tabs.findIndex(t=>t[0]===key);
-    const shift=index(k)>index(section)?4:-4;
     section=k;render();
-    feedback(body,{opacity:.72,transform:'translateX('+shift+'px)'});
+    feedback(body,{opacity:.38,transform:'none'});
   }
   function render(){
     gallery?.dispose();gallery=null;body.replaceChildren();stepEntries=[];
@@ -287,7 +291,7 @@ function createPrismWorkbench({reduced}) {
   }
   function defer(){
     if(!dock||timer||section==='split'||doc.hidden)return;
-    timer=setTimeout(()=>{timer=0;if(dock&&!doc.hidden)update()},140);
+    timer=setTimeout(()=>{timer=0;if(dock&&!doc.hidden)update()},globalThis.__prismTime.wait('REFRESH'));
   }
   // Work only through the existing native disclosure controls, and only after a deliberate command.
   function inspect(button){
@@ -322,8 +326,9 @@ function createPrismWorkbench({reduced}) {
     }))return;
     const current=doc.activeElement,previous=stepEntries.find(e=>e.view===current||e.jump===current);
     const oldTop=body.scrollTop;
+    const prev=globalThis.__prismFX.remember(stepEntries,body);
     stepEntries=items;body.replaceChildren();
-    if(!items.length){empty('flow','尚無執行步驟','此對話中已載入的工具步驟會列在這裡。');return}
+    if(!items.length){globalThis.__prismFX.reconcileRows(prev,items,body);empty('flow','尚無執行步驟','此對話中已載入的工具步驟會列在這裡。');return}
     const line=el('div','pw-summary',body);
     const targets=items.filter(v=>v.done&&v.open);
     el('b','',line,items.length+' 組步驟');
@@ -357,9 +362,10 @@ function createPrismWorkbench({reduced}) {
       current?.classList.contains('pw-undo')?fold:null;
     if(focusTarget)focusTarget.focus({preventScroll:true});
     body.scrollTop=oldTop;
+    globalThis.__prismFX.reconcileRows(prev,items,body);
   }
   function empty(k,t,info){
-    const box=el('div','pw-empty',body);box.append(icon(k));el('strong','',box,t);el('p','',box,info);
+    const box=el('div','pw-empty',body);box.append(icon(k));el('strong','',box,t);el('p','',box,info);globalThis.__prismFX.group(box.children);
   }
   // Reading panes consist of bounded inert strings. Never clone a live form, a tool or a link.
   function capture(){
@@ -386,7 +392,7 @@ function createPrismWorkbench({reduced}) {
     if(snapshots.length)count.textContent='已暫存 '+snapshots.length+' / 8';
     const pin=btn(line,'pw-action pw-save','暫存目前對話','add',()=>{
       const entry=capture();
-      if(!entry){hint.textContent='此頁尚無可暫存的對話文字。';return}
+      if(!entry){globalThis.__prismFX.notice(hint,'此頁尚無可暫存的對話文字。');return}
       snapshots.push(entry);active=snapshots.length-1;second=-1;renderReader();
     },true);
     pin.disabled=!getScope()||snapshots.length>=8;
@@ -414,7 +420,7 @@ function createPrismWorkbench({reduced}) {
     if(identity&&selected.id===identity){
       btn(menus,'pw-icon pw-update-pin','更新這份暫存','refresh',()=>{
         const item=capture();if(item&&item.id===selected.id){snapshots[active]=item;renderReader()}
-        else hint.textContent='目前無法更新，已保留原內容。';
+        else globalThis.__prismFX.notice(hint,'目前無法更新，已保留原內容。');
       });
     }
     btn(menus,'pw-action pw-remove','移除本頁','close',()=>{

@@ -1,3 +1,4 @@
+/* Modified for Codex Prism on 2026-12-19. Based on Obsidian Prism by RMvdesi. GPL-3.0-only. */
 /* Codex port of Obsidian Prism (RMvdesi), 2026-12-02. GPL-3.0-only. */
 /* 2026-12-12: bundle the local Studio, workbench and gallery resources. */
 'use strict';
@@ -35,7 +36,7 @@ function buildRenderer() {
   const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8');
   const sources = ['i18n-locales', 'motion-engine', 'ripple-core', 'home-ripple-host', 'conv-aura', 'prism-rim-canvas', 'dual-mascot-rig', 'smooth-caret', 'stream-fade']
     .map(name => read('prism/' + name + '.js')).join('\n;\n');
-  const css = [read('prism/optics.css'), read('codex.css'), read('studio110.css'), read('workbench.css'), read('gallery.css')].join('\n');
+  const css = [read('prism/optics.css'), read('codex.css'), read('studio110.css'), read('workbench.css'), read('gallery.css'), read('polish.css'),read('interactions.css')].join('\n');
   const periodic = names => names.map(name => read('prism/periodic/' + name + '.js')).join('\n;\n');
   return [
     '(() => {',
@@ -45,7 +46,7 @@ function buildRenderer() {
     'if (document.documentElement.dataset.codexWindowType !== "electron") return;',
     'const prismCSS = ' + JSON.stringify(css) + ';',
     'const prismActivity = ' + JSON.stringify(activity()) + ';',
-    sources,
+    read('timing.js'),sources,read('interactions.js'),
     'function loadPeriodicTable() { if (globalThis.__agPeriodic2dView) return;',
     periodic(['model-catalog','periodic-2d-style','periodic-2d-view']), '}',
     'function loadKeyboard() { if (globalThis.__agPrismKeyboard3D) return;',

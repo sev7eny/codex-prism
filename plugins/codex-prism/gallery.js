@@ -1,3 +1,4 @@
+/* Modified for Codex Prism on 2026-12-19. Based on Obsidian Prism by RMvdesi. GPL-3.0-only. */
 /* Codex Prism, 2026-12-13. Gallery interactions adapted for Codex from
  * RMvdesi/obsidian-prism v1.1.0-beta.1, vendor/codex-flow/codex-flow-gallery.js.
  * GPL-3.0-only. Only paint loaded host images. No file lookup or media URLs in our DOM. */
@@ -84,10 +85,13 @@ function createPrismGallery({panel, source, reduced}) {
   let items = [], timer, current = 0, mode = 'single', zoom = 1, pan = null, disposed = false;
   const batch = 6;
 
+  let incoming;
   function scan(chat) {
+    incoming=null;
     if (!chat?.isConnected) return [];
     const result = [], seen = new Set();
     for (const image of chat.querySelectorAll('img')) {
+      if (!image.complete && !incoming && image.clientWidth>32 && !image.closest(skip))incoming=image;
       if (!image.complete || !image.naturalWidth || !image.naturalHeight || image.closest(skip)) continue;
       if (!image.getClientRects().length || image.checkVisibility?.({visibilityProperty:true}) === false) continue;
       if (Math.max(image.clientWidth,image.clientHeight) <= 32) continue;
@@ -109,7 +113,11 @@ function createPrismGallery({panel, source, reduced}) {
       return true;
     } catch { return false; }
   }
+  const clock=globalThis.__prismTime.wait;
+  let grace,placeholder,waiting,unsubscribe;
+  function stopWaiting(){clearTimeout(placeholder);unsubscribe?.();unsubscribe=null;waiting=null}
   function hidePreview() {
+    clearTimeout(grace);
     clearTimeout(timer);
     if (preview.matches(':popover-open')) preview.hidePopover();
     preview.width = 0;
@@ -142,10 +150,10 @@ function createPrismGallery({panel, source, reduced}) {
         top:Math.max(8,Math.min(innerHeight-height-18,y))+'px'
       });
       preview.showPopover();
-    },160);
+    },clock('HOVER_SHOW'));
   }
   function showBatch(amount=batch) {
-    const stop = grid.childElementCount+amount;
+    const first=grid.childElementCount,stop=first+amount;
     for (let i=grid.childElementCount;i<stop && i<items.length;i++) {
       const item = items[i];
       const thumb = make('canvas','tile');
@@ -162,11 +170,16 @@ function createPrismGallery({panel, source, reduced}) {
       button.setAttribute('aria-haspopup','dialog');
       button.append(thumb);
       button.addEventListener('pointerenter',e=>{ if (e.pointerType !== 'touch') hover(button,item); });
-      button.addEventListener('pointerleave',hidePreview);
+      button.addEventListener('pointerleave',()=>{
+        clearTimeout(timer);
+        if (preview.matches(':popover-open')) grace=setTimeout(hidePreview,clock('HOVER_HIDE'));
+      });
       button.addEventListener('focus',()=>{ if (button.matches(':focus-visible')) hover(button,item); });
       button.addEventListener('blur',hidePreview);
       grid.append(button);
+      globalThis.__prismFX?.run(thumb,[{opacity:0},{opacity:1}],'PICTURE_IN','decode',{delay:Math.min(i-first,9)*globalThis.__prismTime.ms.STAGGER});
     }
+    globalThis.__prismFX?.group(Array.from(grid.children).slice(first));
     const remaining = items.length - grid.childElementCount;
     more.hidden = !remaining;
     more.textContent = '再顯示 '+Math.min(batch,remaining)+' 張';
@@ -174,6 +187,7 @@ function createPrismGallery({panel, source, reduced}) {
     count.textContent = '已載入 '+items.length+' 張圖片';
     grid.hidden = count.hidden = !items.length;
     empty.hidden = !!items.length;
+    if(!items.length)globalThis.__prismFX?.group(empty.children);
   }
 
   function move(x,y) {
@@ -232,7 +246,7 @@ function createPrismGallery({panel, source, reduced}) {
   function dismiss() {
     if (viewer.open) viewer.close();
     pan = null;
-    primary.width = secondary.width = 0;
+    primary.style.scale=primary.style.translate='';primary.width = secondary.width = 0;
     hidePreview();
   }
   slider.addEventListener('input',wipe);
@@ -267,22 +281,44 @@ function createPrismGallery({panel, source, reduced}) {
     const matrix = new DOMMatrix(primary.style.transform);
     pan = {id:e.pointerId,x:e.clientX-matrix.e,y:e.clientY-matrix.f};
     primary.setPointerCapture(e.pointerId);
+    if(globalThis.__prismFX?.minimal())return;
+    // Offset lift around the grabbed pixel, independent of the existing zoom transform.
+    const bounds=stage.getBoundingClientRect();
+    const x=e.clientX-bounds.left-bounds.width/2,y=e.clientY-bounds.top-bounds.height/2;
+    pan.offset=s=>({scale:String(s),translate:(x*(1-s))+'px '+(y*(1-s))+'px'});
+    Object.assign(primary.style,pan.offset(1.03));
+    globalThis.__prismFX?.target(primary,'pan-lift',1,1.03,'LIFT',pan.offset);
   });
   primary.addEventListener('pointermove',e=>{
     if (pan?.id === e.pointerId) move(e.clientX-pan.x,e.clientY-pan.y);
   });
-  primary.addEventListener('lostpointercapture',()=>{ pan = null; });
+  function release(e){
+    if(!pan)return;const offset=pan.offset;pan=null;primary.style.scale=primary.style.translate='';if(!offset)return;
+    globalThis.__prismFX?.target(primary,'pan-lift',1.03,1,e.type==='pointercancel'?'SINK':'SETTLE',offset);
+  }
+  for(const event of ['pointercancel','lostpointercapture'])primary.addEventListener(event,release);
   viewer.addEventListener('click',e=>{ if (e.target === viewer || e.target === stage) dismiss(); });
 
   let initialized=false;
   viewer.addEventListener('close',()=>{if(!disposed&&!viewer.open)refresh()});
   function syncMotion() {
     root.classList.toggle('prg-quiet',reduced());
+    if(reduced())primary.style.scale=primary.style.translate='';
   }
   function refresh() {
     if (disposed || !root.isConnected) return;
     syncMotion();
-    const nextItems=scan(source());
+    const chat=source(),nextItems=scan(chat);
+    const pending=!nextItems.length?incoming:null;
+    if(pending!==waiting){
+      stopWaiting();waiting=pending;root.removeAttribute('aria-busy');
+      if(pending){
+        const finish=()=>{if(!disposed&&pending===waiting)refresh()};
+        pending.addEventListener?.('error',finish,{once:true});unsubscribe=()=>pending.removeEventListener?.('error',finish);
+        placeholder=setTimeout(()=>{if(!disposed&&!pending.complete)root.setAttribute('aria-busy','true')},clock('SLOW'));
+      }
+    }
+    if(!nextItems.length)empty.toggleAttribute('data-pending',!!pending);
     if(initialized&&items.length===nextItems.length&&items.every((a,i)=>a.image===nextItems[i].image&&a.key===nextItems[i].key))return;
     initialized=true;
     const focused=Array.from(grid.children).indexOf(document.activeElement);
@@ -297,7 +333,7 @@ function createPrismGallery({panel, source, reduced}) {
     }
   }
   function dispose() {
-    disposed = true;
+    disposed = true;stopWaiting();incoming=null;
     dismiss();
     items = [];
     grid.replaceChildren();

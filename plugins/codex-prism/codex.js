@@ -1,3 +1,4 @@
+/* Modified for Codex Prism on 2026-12-19. Based on Obsidian Prism by RMvdesi. GPL-3.0-only. */
 /* Codex appearance bindings. Adapted 2026-12-03 from Obsidian Prism v1.0.8 by RMvdesi. GPL-3.0-only. */
 /* Modified 2026-12-13 for the unofficial Codex port. 1.1.1 motion and native summary detection. */
 const html = document.documentElement;
@@ -21,7 +22,7 @@ let indicator = null, activeRow = null, previousRect = null, indicatorMotion = n
 let gone = false, composing = false, queued = 0, theme = '', quiet = null, boxes = new Set(), previousSettings = null;
 const css = document.createElement('style');
 css.id = 'codex-prism-appearance';
-css.textContent = prismCSS;
+css.textContent = globalThis.__prismTime.sheet()+prismCSS;
 document.head.append(css);
 const set = (el, name, value) => { if (el.getAttribute(name)!==value) el.setAttribute(name,value); };
 function positionAnchor(el) {
@@ -49,9 +50,14 @@ const settings = createPrismSettings(wallpaperOnly => {
 const modelPicker = createCodexModelPicker(() => settings.value);
 const contextVial = createCodexContextVial(() => settings.value,reduced,ev=>{ if (!reduced()) rig?.notify(ev,{}); });
 const streamFade = createCodexStreamFade();
-const workbench=typeof createPrismWorkbench==='function'?createPrismWorkbench({reduced}):null;
+const dynamics=globalThis.__prismTime.springs.SETTLE;
+const settle=globalThis.__prismTime.response('SETTLE');
+html.style?.setProperty('--p-spring',settle.easing);
+html.style?.setProperty('--p-settle',settle.durationMs+'ms');
+const workbench=typeof createPrismWorkbench==='function'?createPrismWorkbench({reduced,settle}):null;
 globalThis.__agPrismReducedMotion = reduced;
 const motion = globalThis.__agMotionEngine;
+const effects=globalThis.__prismFX?.mount(reduced);
 const micro = motion.bindMicroInteractions(document);
 const common = {
   isDestroyed:()=>gone, isDarkTheme:isDark, motionReduced:reduced, getMinFrameGapMs:()=>settings.value.fps==='native'?0:1000/Number(settings.value.fps),
@@ -137,8 +143,9 @@ function stopAccents() {
 }
 function revealLabel(node,slot) {
   if(!node?.animate || reduced() || document.hidden || settings.value.motion==='subtle') return;
+  const opacity=[...accents].some(a=>a.id===slot&&a.effect?.target===node)?getComputedStyle(node).opacity:.65;
   for(const a of accents) if(a.id===slot) { a.cancel(); accents.delete(a); }
-  const a=node.animate([{opacity:.65},{}],{id:slot,duration:180,easing:'cubic-bezier(.2,.75,.25,1)'});
+  const a=node.animate([{opacity,translate:'0 4px'},{opacity:1,translate:'0 0'}],{id:slot,duration:globalThis.__prismTime.ms.FAST,easing:globalThis.__prismTime.curves.out});
   accents.add(a);
   a.onfinish=a.oncancel=()=>accents.delete(a);
 }
@@ -171,9 +178,9 @@ function updateIndicator() {
   const distance=Math.abs(old.top-previousRect.top);
   if (distance>Math.max(96,previousRect.height*6) || Math.abs(old.left-previousRect.left)>24 ||
       settings.value.motion==='subtle') {
-    indicatorMotion=motion.spring(indicator,[{opacity:.25},{opacity:1}],{slot:'glide',durationMs:120});
+    indicatorMotion=motion.spring(indicator,[{opacity:.25},{opacity:1}],{slot:'glide',durationMs:globalThis.__prismTime.ms.FAST});
   } else {
-    indicatorMotion=motion.glideIndicator(indicator,old,previousRect,{durationMs:120});
+    indicatorMotion=motion.glideIndicator(indicator,old,previousRect,dynamics);
   }
 }
 
@@ -184,6 +191,7 @@ function reconcile() {
   set(html,'data-ag-cs-ambient',String(prefs.ambient));
   set(html,'data-ag-cs-dark-aura',prefs.darkAura); set(html,'data-ag-cs-dark-aura-style',prefs.darkAuraStyle);
   set(html,'data-ag-cs-theme',mode); set(html,'data-ag-cs-motion',silent?'off':prefs.motion);
+  set(html,'data-prism-fade-only',silent&&prefs.motion!=='off'?'true':'false');
   set(html,'data-ag-cs-palette',mode==='dark'?prefs.darkPalette:'obsidian');
   set(html,'data-ag-cs-light-preset',prefs.lightPreset); set(html,'data-ag-cs-corners',prefs.corners);
   set(html,'data-ag-cs-accent',prefs.accent); set(html,'data-ag-cs-home',prefs.home);
@@ -378,10 +386,11 @@ listen(window,'pagehide',e=>{
   if (e.persisted) return;
   gone=true; observer.disconnect(); events.abort(); cancelAnimationFrame(queued);
   stopGlide(); stopAccents();
+  html.style?.removeProperty('--p-spring');html.style?.removeProperty('--p-settle');
   workbench?.dispose();
   streamFade.dispose();
   aura.unmount(); chatSeat?.removeAttribute('data-prism-chat-aura');
-  contextVial.dispose(); modelPicker.dispose(); settings.dispose(); wallpaper.dispose(); micro.unbind(); caretLayout.disconnect(); caret.teardown(); ripple.unmount(); rim.teardown(); rig?.dispose();
+  contextVial.dispose(); modelPicker.dispose(); settings.dispose(); wallpaper.dispose(); effects?.();micro.unbind(); caretLayout.disconnect(); caret.teardown(); ripple.unmount(); rim.teardown(); rig?.dispose();
 },{once:false});
 reconcile();
 

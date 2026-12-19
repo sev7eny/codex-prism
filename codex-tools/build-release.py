@@ -1,4 +1,4 @@
-"""Rebuild the Windows Codex Prism offline package. Updated 2026-12-12. GPL-3.0-only."""
+"""Rebuild the Windows Codex Prism offline package. Updated 2026-12-19. GPL-3.0-only."""
 from pathlib import Path
 import hashlib
 import json
@@ -20,6 +20,7 @@ inventory = json.loads(inventory_bytes)
 required = {
     "plugin.json", "README.md", "LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md",
     "windows.cjs", "launcher.cjs", "instance-detection.cjs", "prism-host.vbs",
+    "timing.js", "interactions.js", "interactions.css", "polish.css",
     "codex.js", "codex.css", "studio.js", "studio110.css", "settings.js",
     "wallpaper.js", "model-picker.js", "context-vial.js", "workbench.js",
     "workbench.css", "gallery.js", "gallery.css", "assets/prism.svg",
@@ -45,7 +46,7 @@ release.parent.mkdir(parents=True, exist_ok=True)
 temp = release.with_suffix(".zip.tmp")
 with ZipFile(temp, "w") as archive:
     for name, data in sorted(entries.items()):
-        info = ZipInfo(name, date_time=(2026, 12, 12, 0, 0, 0))
+        info = ZipInfo(name, date_time=(2026, 12, 19, 0, 0, 0))
         info.create_system = 0
         info.compress_type = ZIP_DEFLATED
         archive.writestr(info, data, compresslevel=9)

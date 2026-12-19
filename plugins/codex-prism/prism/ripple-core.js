@@ -1,3 +1,4 @@
+/* Modified for Codex Prism on 2026-12-19. Based on Obsidian Prism by RMvdesi. GPL-3.0-only. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.__agCsRippleCore = factory();
@@ -18,7 +19,7 @@
     speedNear: 1100,
     speedFar: 80,
     speedFalloff: 240,
-    damping: 1,
+    damping: globalThis.__prismTime.waveDamping,
     borderCells: 6,
     turbulence: 0.45,
     turbulenceScale: 180,

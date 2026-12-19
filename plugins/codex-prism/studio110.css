@@ -1,3 +1,4 @@
+/* Modified for Codex Prism on 2026-12-19. Based on Obsidian Prism by RMvdesi. GPL-3.0-only. */
 /* Codex Prism 1.1.0 · Studio and local media finishes · GPL-3.0-only */
 .prism-studio .prism-studio-tools { display:flex; align-items:center; gap:8px; }
 .prism-studio .prism-studio-toggle {
@@ -53,7 +54,7 @@
 }
 @media (prefers-reduced-motion:no-preference) {
   html[data-ag-cs-motion]:not([data-ag-cs-motion="off"]) .prism-studio .prism-studio-toggle::before {
-    transition:transform .16s var(--ag-ease-out);
+    transition:transform var(--pt-studio110_160) var(--ag-ease-out);
   }
 }
 
@@ -121,7 +122,7 @@
 }
 @media (prefers-reduced-motion:no-preference) {
   html[data-ag-cs-motion]:not([data-ag-cs-motion="off"]) .prism-wallpaper[data-prism-finish="snow"] .prism-material-light::before {
-    animation:prism-studio-snow 13s linear infinite;
+    animation:prism-studio-snow var(--pt-SNOW) linear infinite;
   }
   html[data-ag-cs-motion] .prism-wallpaper[data-prism-finish="snow"][data-prism-paused] .prism-material-light::before {
     animation-play-state:paused;

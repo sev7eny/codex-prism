@@ -1,0 +1,225 @@
+/* Modified for Codex Prism on 2026-12-19. Based on Obsidian Prism by RMvdesi. GPL-3.0-only. */
+/* Prism desktop 1.1.2 | shared surface tokens | GPL-3.0-only */
+html[data-ag-cs-style=codex][data-ag-cs-theme] {
+  --p2:2px;--p4:4px;--p6:6px;--p8:8px;--p10:10px;--p12:12px;--p16:16px;--p20:20px;--p24:24px;--p32:32px;
+  --p-small:12px;--p-tool:13px;--p-title:15px;
+  --p-body:1.68;--p-head:1.32;--p-control:1.45;
+  --p-tight:-.018em;--p-loose:.02em;
+  --p-regular:450;--p-medium:550;--p-bold:600;
+  --p-r:var(--ag-cs-r-md,8px);--p-rs:var(--ag-cs-r-sm,6px);--p-rl:var(--ag-cs-r-lg,12px);
+  --p-panel:calc(var(--p-rl) + var(--p4));
+  --p-input:calc(var(--p-rl) + var(--p6));
+  --p-glyph:var(--p16);--p-line:1.75;
+  --prism-paper:color-mix(in srgb,var(--content),#16191e 24%);
+  --prism-rail:color-mix(in srgb,var(--sidebar),#202329 42%);
+  --prism-deck:color-mix(in srgb,var(--card),#282d35 52%);
+  --p-sheet:color-mix(in srgb,var(--prism-rail) 60%,var(--prism-deck));
+  --p-code:color-mix(in srgb,var(--prism-paper) 68%,var(--prism-deck));
+  --p-sunken:color-mix(in srgb,var(--foreground) 5%,var(--p-sheet));
+  --p-soft:color-mix(in srgb,var(--foreground) 5%,transparent);
+  --p-selected:color-mix(in srgb,var(--ag-cs-accent) 12%,var(--prism-rail));
+  --p-bubble:color-mix(in srgb,var(--ag-cs-accent) 8%,var(--prism-deck));
+  --p-focus:color-mix(in srgb,var(--ag-cs-accent) 52%,transparent);
+  --p-stroke:color-mix(in srgb,var(--foreground) 8%,transparent);
+  
+  --p-top:inset 0 1px 0 #ffffff12;
+  --p-low:var(--p-top),0 1px 3px #0002,0 4px 12px -6px #0004;
+  --p-mid:var(--p-top),0 2px 5px -1px #0004,0 12px 32px -12px #0009;
+  --p-high:var(--p-top),0 4px 12px -4px #0006,0 24px 64px -16px #000a;
+  --p-glass:color-mix(in srgb,var(--prism-deck) 94%,transparent);
+  --p-blur:blur(16px);
+  --p-press:.78;
+  --prism-colors:opacity var(--prism-ui-fast) var(--pt-out);
+  --prism-glint:var(--prism-key);
+  &[data-ag-cs-theme=light]{
+    --prism-paper:color-mix(in srgb,var(--content),#fffefa 50%);
+    --prism-rail:color-mix(in srgb,var(--sidebar),#e9edf2 54%);
+    --prism-deck:color-mix(in srgb,var(--card),white 86%);
+    --p-top:inset 0 1px 0 #fffffff0;
+    --p-low:var(--p-top),0 1px 3px #1d30421a,0 4px 12px -6px #1d304228;
+    --p-mid:var(--p-top),0 2px 5px -1px #18293a1f,0 12px 32px -12px #18293a38;
+    --p-high:var(--p-top),0 4px 12px -4px #192c421c,0 24px 64px -16px #192c4245;
+    --p-code:color-mix(in srgb,var(--prism-rail) 72%,var(--prism-paper));
+    --p-bubble:color-mix(in srgb,var(--ag-cs-accent) 10%,var(--prism-rail));
+  }
+  & :is([data-app-shell-pane-content-viewport],[data-request-input-activity-root]) [data-thread-scroll-footer]{scrollbar-color:var(--p-thumb) transparent}
+  & [data-app-shell-titlebar]{background:var(--prism-paper);box-shadow:none}
+  & [data-app-shell-page-header]{font-weight:var(--p-bold);letter-spacing:var(--p-tight)}
+  & [data-sidebar-navigation-root]{background-image:none;box-shadow:none}
+  & [data-sidebar-navigation-root] :is([data-sidebar-destination],[data-app-action-sidebar-project-row])>svg:first-child{color:var(--prism-dim)}
+  &:not([data-prism-compact="1"]) [data-app-action-sidebar-thread-row]{margin-block-end:var(--p4);border-radius:var(--p-r)}
+  & [data-app-action-sidebar-thread-row] time{font-size:var(--p-small);font-variant-numeric:tabular-nums;color:var(--prism-dim)}
+  & [data-app-action-sidebar-section-toggle]{font-size:var(--p-small);letter-spacing:var(--p-loose);font-weight:var(--p-medium)}
+  & [data-app-action-sidebar-thread-active=true]{
+    background:var(--p-selected)!important;box-shadow:none
+  }
+  & .prism-sidebar-indicator{width:var(--p2);inset-inline-start:var(--p4);border-radius:var(--p2)}
+  & [data-user-message-bubble]{background:var(--p-bubble)!important;border-color:transparent!important;box-shadow:none!important;
+    padding:var(--p10) var(--p16);border-radius:var(--p-panel)!important;border-end-end-radius:var(--p-rs)!important}
+  & [data-markdown-text-style=assistant-message]{
+    & :is(p,li):not(pre *,[data-code-block] *){line-height:var(--p-body)}
+    & :is(h1,h2,h3,h4,h5,h6){letter-spacing:var(--p-tight);line-height:var(--p-head);font-weight:var(--p-bold);text-wrap:balance}
+    & blockquote{background:none;border-color:var(--p-focus);color:var(--prism-dim);padding-inline-start:var(--p16)}
+    & :is([data-code-block],[data-markdown-copy=code-block],[data-chatgpt-copy-code]):not(pre,code,button,[role=button],[data-theme]){
+      background:var(--p-code);box-shadow:var(--p-top);border-radius:var(--p-rl);
+      & pre{background:var(--p-code);border-color:transparent;box-shadow:none}
+    }
+    & table{background:transparent;box-shadow:none;font-variant-numeric:tabular-nums}
+    & table th{background:var(--p-code);font-weight:var(--p-bold)}
+    & table :is(th,td){padding:var(--p8) var(--p12);border-color:var(--p-stroke)}
+    & table tbody tr:nth-child(even){background:transparent}
+  }
+  & [data-prism-composer]{
+    --composer-border-radius:var(--p-input);
+    background:var(--prism-deck)!important;border-color:var(--p-stroke)!important;box-shadow:var(--p-mid)!important;
+    &:focus-within{border-color:var(--p-focus)!important;box-shadow:var(--p-mid)!important}
+    &[data-composer-drag-active=true]{border-color:var(--prism-key)!important}
+    &[data-composer-surface-variant]::before{background:linear-gradient(90deg,transparent,var(--prism-key),transparent)}
+  }
+  & [data-app-action-sidebar-thread-active=true][data-app-action-sidebar-thread-selected=true]{background:var(--p-selected)!important;box-shadow:none}
+  & [data-summary-panel-variant=summary]{background:var(--p-sheet)!important;border-color:transparent!important;box-shadow:var(--p-low)!important;border-radius:var(--p-panel)!important;font-variant-numeric:tabular-nums}
+}
+/* Companion surfaces use a single translucent layer at the top level. */
+html[data-ag-cs-style=codex][data-ag-cs-theme] {
+  --p-thumb:color-mix(in srgb,var(--foreground) 24%,transparent);
+  --p-sky:#182635;--p-ice:#e6f4ff;--p-haze:#8db4d7;
+  --p-rim-alpha:.40;
+  &[data-ag-cs-theme=light]{--p-rim-alpha:.16}
+  &[data-ag-prism-mode=chat] .ag-v2-mascot-actor::after{content:none}
+  & .ag-cs-prism-rim-cv{opacity:var(--p-rim-alpha)!important}
+  & :is([data-app-shell-pane-content-viewport],[data-sidebar-navigation-root],.pw-body,.pw-reading,.prism-settings-scroll,[data-request-input-activity-root]){
+    scrollbar-color:var(--p-thumb) transparent
+  }
+  & :is(.pw-body,.pw-reading,.prism-settings-scroll){scrollbar-width:thin}
+  & :is([role=menu],[role=listbox],[data-radix-popper-content-wrapper] [role=dialog],.prg-preview:popover-open,.prism-context-card:popover-open,.prism-model-panel:popover-open){
+    border-color:transparent!important;background:var(--p-glass)!important;backdrop-filter:var(--p-blur);
+    border-radius:var(--p-rl)!important;box-shadow:var(--p-high)!important;
+    transform-origin:var(--radix-popper-transform-origin,var(--radix-dropdown-menu-content-transform-origin,var(--transform-origin,50% 0)))
+  }
+  & :is([role=menu],[role=listbox],[role=dialog]) :is([role=menu],[role=listbox]){
+    background:var(--prism-deck)!important;backdrop-filter:none
+  }
+  & :is([role=menuitem],[role=menuitemradio],[role=option]){font-variant-numeric:tabular-nums}
+  & .pw-dock,& #codex-prism-settings{
+    border-color:transparent;box-shadow:var(--p-high);background:var(--prism-deck);
+    border-radius:var(--p-panel);font-variant-numeric:tabular-nums
+  }
+  & dialog.pw-dock[data-layout=split]{background:var(--p-sheet);box-shadow:var(--p-low)}
+  & .pw-dock{
+    --pw-soft:var(--p-soft);line-height:var(--p-control);
+    & .pw-head{padding:var(--p12) var(--p8)}
+    & .pw-brand{gap:var(--p8)}
+    & .pw-brand b{font-size:var(--p-title);letter-spacing:var(--p-tight);font-weight:var(--p-bold)}
+    & .pw-tabs{margin-inline:var(--p12);background:var(--p-sunken);border-radius:var(--p-r)}
+    & .pw-tabs::before{background:var(--prism-deck);border-radius:var(--p-rs);box-shadow:var(--p-low)}
+    & .pw-tab{gap:var(--p4);font-size:var(--p-small)}
+    & .pw-tab[aria-selected=true]{color:var(--prism-key)}
+    & .pw-body{padding:var(--p8) var(--p12);margin-block:var(--p8)}
+    & .pw-step{border-color:var(--p-stroke);padding-block:var(--p6)}
+    & .pw-step:last-child{border-color:transparent}
+    & .pw-step-main{gap:var(--p8);padding:var(--p8);min-width:0}
+    & .pw-step-text{min-width:0}
+    & .pw-step-text strong{font-weight:var(--p-medium)}
+    & .pw-step-main>svg{flex:none}
+    & .pw-reading{box-shadow:none;border-radius:var(--p-r)}
+    & .pw-reading h3{border-color:var(--p-stroke);letter-spacing:var(--p-tight)}
+    & .pw-message p{line-height:var(--p-body)}
+    & .pw-message[data-speaker=user]{background:var(--p-bubble);border-radius:var(--p-r)}
+    & :is(.pw-empty,.prg-empty){gap:var(--p8);padding-inline:var(--p16);color:var(--prism-dim)}
+    & :is(.pw-empty,.prg-empty) strong{font-size:var(--p-tool);color:var(--foreground);font-weight:var(--p-bold)}
+    & :is(.pw-empty,.prg-empty) svg{color:var(--prism-key);background:none;stroke-width:var(--p-line)}
+    & :is(button,select){border-radius:var(--p-rs)}
+  }
+  & .prism-context-card:popover-open .prism-vial-column{background:none;border-color:var(--p-stroke)}
+  & .prism-context-card:popover-open .prism-vial-heading{font-variant-numeric:tabular-nums}
+  & .pw-dock .prg-grid{gap:var(--p8)}
+  & .prg-root .prg-thumb{border-color:transparent;border-radius:var(--p-r);box-shadow:var(--p-low)}
+  & .prg-root .prg-thumb:enabled:hover{border-color:var(--p-focus)}
+  & .prg-viewer::backdrop{background:var(--prism-paper);backdrop-filter:none}
+  & .prg-bar{gap:var(--p4);padding:var(--p6);border-color:transparent;background:var(--prism-deck);box-shadow:var(--p-mid);border-radius:var(--p-rl)}
+  & :is(.pw-launch,.pw-head,.pw-tabs,.pw-steps,.pw-summary,.prg-bar,.pw-strip) svg{
+    stroke-width:var(--p-line);stroke-linecap:round;stroke-linejoin:round;width:var(--p-glyph);height:var(--p-glyph)
+  }
+  & .prism-studio{
+    & .ag-cs-home-panel{background:var(--prism-deck);border-color:transparent;box-shadow:var(--p-mid);border-radius:var(--p-panel)}
+    & .prism-studio-section{letter-spacing:var(--p-tight);font:var(--p-bold) var(--p-title)/var(--p-head) var(--font-sans,system-ui)}
+    & :is(.prism-studio-foot,.prism-model-count,.ag-cs-home-model-split){color:var(--prism-dim);font-size:var(--p-small)}
+    & .ag-cs-home-ranges{background:var(--p-sunken);border-radius:var(--p-r)}
+    & .ag-cs-home-ranges::before{background:var(--prism-deck);box-shadow:var(--p-low);border-radius:var(--p-rs)}
+    & .prism-share>span{background:var(--prism-key)}
+    & .ag-cs-home-model-name{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+    & .prism-model-column{border-color:var(--p-stroke)}
+  }
+  & #codex-prism-settings{
+    & .prism-settings-head{padding-block:var(--p20) var(--p16)}
+    & h2{letter-spacing:var(--p-tight);font-weight:var(--p-bold)}
+    & .prism-scenes svg{stroke:none;fill:none}
+    & .prism-scenes button{--sky:var(--p-sky);border-radius:var(--p-r);box-shadow:var(--p-low)}
+    & .prism-scenes button[aria-pressed=true]{outline-color:var(--prism-key)}
+    & legend{font-size:var(--p-title);line-height:var(--p-head);font-weight:var(--p-bold);letter-spacing:var(--p-tight)}
+    & label{color:var(--prism-ink);border-color:transparent;gap:var(--p8)}
+    & select,& .prism-wallpaper-settings summary{background:var(--p-soft);border-color:transparent;border-radius:var(--p-rs);font-size:var(--p-tool)}
+    & select:enabled:hover{background:var(--p-sunken)}
+    & input[type=checkbox]:checked::before{background:var(--prism-paper)}
+    & .prism-settings-footer{background:var(--p-sheet);border-color:transparent;gap:var(--p8)}
+    & .prism-settings-footer a{font-size:var(--p-small);color:var(--prism-dim)}
+    & .prism-settings-footer button:not([data-prism-done]){background:var(--prism-deck);border-color:transparent;box-shadow:var(--p-low)}
+  }
+  @media(max-width:390px){
+    & .pw-dock .pw-head{padding:var(--p8)}
+    & .pw-dock .pw-tabs{margin-inline:var(--p8)}
+    & .prg-bar{gap:var(--p2);padding:var(--p4)}
+    & #codex-prism-settings .prism-settings-footer button{padding-inline:var(--p6)}
+  }
+  @media(prefers-reduced-transparency:reduce){
+    --p-glass:var(--prism-deck);--p-blur:none;--p-rim-alpha:0;
+    & :is(.pw-dock,#codex-prism-settings,.prg-viewer)::backdrop{background:var(--prism-paper);backdrop-filter:none}
+    & :is(.ag-cs-ripple-host,.ag-cs-conv-aura-host){visibility:hidden}
+    & :is([data-prism-composer],.pw-dock,#codex-prism-settings,.prism-studio .ag-cs-home-panel){backdrop-filter:none!important}
+  }
+  @media(forced-colors:active){
+    & :is(.pw-tabs [aria-selected=true],[data-app-action-sidebar-thread-active=true],.pw-dock,#codex-prism-settings,[role=menu]){
+      outline:var(--p2) solid Highlight;outline-offset:calc(-1 * var(--p2))
+    }
+    & :is(.pw-body,.pw-reading,.prism-settings-scroll,[data-app-shell-pane-content-viewport],[data-sidebar-navigation-root]){scrollbar-color:auto}
+  }
+}
+/* Use the shared spring solution. Never animate borders, shadows or layout. */
+html[data-ag-cs-style=codex][data-ag-cs-theme] {
+  --prism-ui-ease:var(--p-spring,var(--pt-out));
+  & :is(.pw-dock,.prg-root,#codex-prism-settings) button:enabled:active{opacity:var(--p-press)}
+  & .pw-handle:active::after{background:var(--prism-key)}
+  & [data-prism-composer][data-composer-drag-active]:not([data-composer-drag-active=false]){
+    box-shadow:var(--p-mid),inset 0 0 0 var(--p2) var(--p-focus)!important
+  }
+  @media(prefers-reduced-motion:no-preference){
+    &:is([data-ag-cs-motion=standard],[data-ag-cs-motion=ultra]){
+      /* Keep dialog art legible against the transcript while the scrim settles. */
+      @starting-style { & #codex-prism-settings[open]{opacity:.98} }
+      & .pw-tabs::before,& .prism-studio .ag-cs-home-ranges::before{
+        transition:transform var(--p-settle) var(--prism-ui-ease)
+      }
+      & #codex-prism-settings :is(input[type=checkbox],summary)::before,
+      & #codex-prism-settings summary::after,& .prism-studio-toggle::before{
+        transition:transform var(--pt-FAST) var(--prism-ui-ease)
+      }
+      & #codex-prism-settings .prism-scenes button svg{transition:transform var(--p-settle) var(--prism-ui-ease);transform-origin:75% 50%}
+      & #codex-prism-settings .prism-scenes button:enabled:hover svg{transform:scale(1.045)}
+      & .pw-dock :is(.pw-icon,.pw-step-main,.pw-action,.pw-tab,.pw-chip),& .pw-launch,
+      & [data-thread-summary-panel-toggle],& #codex-prism-settings :is(button,select),& .codex-prism-settings-button{
+        transition:var(--prism-colors)
+      }
+      & #codex-prism-settings input[type=checkbox]{transition:none}
+      & .pw-step-main[aria-expanded] svg:first-child,& .pw-empty svg,& .prg-empty svg,& #codex-prism-settings [role=status]:not(:empty){
+        transition:opacity var(--prism-ui-fast) var(--pt-out);
+        @starting-style{opacity:.55}
+      }
+      & .prg-tile{transition:transform var(--prism-ui-enter) var(--prism-ui-ease)}
+      & .prg-thumb:is(:hover,:focus-visible) .prg-tile{transform:scale(1.025)}
+    }
+  }
+  &[data-ag-cs-motion=off]{
+    & :is(.pw-dock,.prg-root,#codex-prism-settings,.prism-studio) :is(button,select,input,svg),& .pw-tabs::before,
+    & [data-prism-composer]::before,& .prg-tile,& [data-thread-summary-panel-toggle]{transition:none!important}
+  }
+}

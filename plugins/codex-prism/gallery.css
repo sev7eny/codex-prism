@@ -1,3 +1,4 @@
+/* Modified for Codex Prism on 2026-12-19. Based on Obsidian Prism by RMvdesi. GPL-3.0-only. */
 /* Codex Prism gallery for Windows. GPL-3.0-only. 2026-12-12. Motion updated 2026-12-13. */
 .prg-root, .prg-viewer {
   box-sizing:border-box; min-width:0; font:13px/1.5 var(--font-sans,system-ui);
@@ -93,7 +94,7 @@
 }
 @media (prefers-reduced-motion:no-preference) {
   .prg-root:not(.prg-quiet) :is(.prg-preview:popover-open,.prg-viewer[open]) {
-    transition:opacity var(--prism-fast,135ms) var(--ag-ease-out,ease-out);
+    transition:opacity var(--prism-fast,var(--pt-gallery_135)) var(--ag-ease-out,var(--pt-out));
     @starting-style { opacity:0; }
   }
 }
